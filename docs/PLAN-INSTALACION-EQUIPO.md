@@ -2,7 +2,8 @@
 
 **Stack:** Python 3.13 con uv · FastAPI · Node.js LTS · PostgreSQL en Docker · Git + GitHub CLI (`gh`) · DBeaver · Bruno · Claude Code · Orca.
 **Sistemas soportados:** Windows 11 (Home o Pro), Linux (Ubuntu/Debian) y macOS.
-**Cómo usarlo:** ejecuta las fases 0 a 6 en orden. Cada fase termina con su verificación, y la fase 7 es la verificación de punta a punta. Puedes hacerlo a mano o pedírselo a Claude Code con `PROMPT-SETUP-CLAUDE.md`.
+**Cómo usarlo:** ejecuta las fases 0 a 6 en orden. Cada fase termina con su verificación, y la fase 7 es la verificación de punta a punta. Puedes hacerlo a mano o pedírselo a Claude Code con [`PROMPT-SETUP-CLAUDE.md`](PROMPT-SETUP-CLAUDE.md).
+**Guías modulares:** Claude Code y Orca tienen además su guía propia, más detallada (inicio de sesión, permisos, `/init`, ruta de worktrees): [`INSTALACION-CLAUDE-CODE.md`](INSTALACION-CLAUDE-CODE.md) e [`INSTALACION-ORCA.md`](INSTALACION-ORCA.md).
 
 Convenciones:
 
@@ -96,7 +97,7 @@ Estructura:
 Desarrollo/
 ├── clientes/      un repositorio por cliente o encargo
 ├── productos/     productos propios
-└── plantillas/    guías, CLAUDE-TEMPLATE.md, compose.yaml base
+└── plantillas/    este repositorio: guías, AGENTS-TEMPLATE.md, compose.yaml base
 ```
 
 ---
@@ -145,11 +146,13 @@ claude --version
 claude doctor                    # diagnóstico de la instalación de Claude Code
 ```
 
+Inicio de sesión, permisos y `/init`: [`INSTALACION-CLAUDE-CODE.md`](INSTALACION-CLAUDE-CODE.md).
+
 ---
 
 ## Fase 1 · Python con uv
 
-Python **solo** se gestiona con uv. Nunca se usa `pip install` global. Las razones están en `GUIA-FLUJO-EQUIPO-IA.md`.
+Python **solo** se gestiona con uv. Nunca se usa `pip install` global. Las razones están en la [guía del stack](GUIA-STACK.md#1-python-con-uv-nunca-con-pip-global).
 
 🪟:
 
@@ -229,7 +232,7 @@ docker run --rm hello-world
 
 ### 2.2 PostgreSQL por proyecto
 
-PostgreSQL **no se instala en el sistema**. Cada proyecto lo levanta en un contenedor. La plantilla oficial está en `postgres/` de este repositorio (`compose.yaml` + `.env.example`): cópiala a la raíz del proyecto. Su contenido:
+PostgreSQL **no se instala en el sistema**. Cada proyecto lo levanta en un contenedor. La plantilla oficial está en [`postgres/`](../postgres/) de este repositorio (`compose.yaml` + `.env.example`): cópiala a la raíz del proyecto. Su contenido:
 
 ```yaml
 services:
@@ -345,7 +348,7 @@ Orca gestiona varios espacios de trabajo en paralelo: cada tarea va en su git wo
 - 🐧🍎 Descarga el instalador desde el sitio oficial de Orca.
 - 🐧 **En Linux, el CLI se llama `orca-ide`.** Fuera de las terminales de Orca, `orca` suele ser el **lector de pantalla de GNOME** (`/usr/bin/orca`), y ejecutarlo empieza a hablar.
 
-Abre Orca, añade la carpeta `Desarrollo/` (o cada repo) y comprueba que Claude Code aparece como agente disponible.
+Abre Orca, añade cada repositorio clonado y elige Claude Code como agente. La carpeta de worktrees de Orca **tampoco** puede estar en una carpeta sincronizada (1.5). Paso a paso: [`INSTALACION-ORCA.md`](INSTALACION-ORCA.md).
 
 **Verificar:**
 
@@ -363,7 +366,8 @@ cd <carpeta de un repo>
 claude                 # la primera vez pide iniciar sesión con la cuenta de la empresa
 ```
 
-- **Cada repositorio tiene su `CLAUDE.md`,** a partir de `plantillas/CLAUDE-TEMPLATE.md` o con `/init`.
+- **Cada repositorio tiene su `AGENTS.md`** (y un `CLAUDE.md` con la línea `@AGENTS.md`), a partir de [`AGENTS-TEMPLATE.md`](../AGENTS-TEMPLATE.md) y `/init`.
+- Permisos básicos (bloquear la lectura de `.env`) y `/init`: [`INSTALACION-CLAUDE-CODE.md`](INSTALACION-CLAUDE-CODE.md#4-permisos-básicos).
 - **Mantén Claude Code al día.** El instalador nativo se actualiza solo; `claude doctor` muestra el estado.
 
 ---

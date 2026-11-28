@@ -1,0 +1,101 @@
+<!--
+PLANTILLA DE LA EMPRESA para el AGENTS.md / CLAUDE.md de cada repositorio.
+
+Cómo usarla en un repo nuevo (o en uno que aún no la tenga):
+  1. Copia este archivo a la raíz del repo como AGENTS.md.
+  2. Crea un CLAUDE.md de una sola línea que lo importe (Claude Code lee CLAUDE.md, no AGENTS.md):
+         @AGENTS.md
+     Así hay una única fuente de verdad para Claude Code y para cualquier otro agente
+     (Codex, Cursor, etc.) que lea AGENTS.md. Si el repo solo usa Claude Code, puedes copiar
+     esta plantilla directamente como CLAUDE.md.
+  3. Reemplaza los placeholders: <NOMBRE_PROYECTO>, <STACK>, <COMANDO_TEST> y el resto de
+     textos entre <ángulos>.
+  4. Borra las secciones o líneas que no apliquen (p. ej. la de frontend si es un monolito).
+  5. Borra este comentario.
+
+Mantenlo corto: el agente lo lee en cada sesión. Actualízalo en el mismo PR que cambie
+comandos, estructura, variables de entorno o reglas de negocio.
+-->
+
+# AGENTS.md · <NOMBRE_PROYECTO>
+
+Guía para los agentes de IA (Claude Code y otros) que trabajan en este repositorio.
+
+## Proyecto
+
+- **Qué es:** <Una o dos frases: qué hace, para quién.>
+- **Stack:** <STACK> <!-- Ej.: Python 3.13 + uv, FastAPI, PostgreSQL en Docker, frontend estático. -->
+- **Idioma:** textos para usuarios y nombres en el código en <español/inglés>. Mantén el que ya existe.
+
+## Reglas obligatorias
+
+Estas reglas no son sugerencias. Si una tarea parece exigir romper alguna, detente y pregunta.
+
+### Dependencias
+
+<!-- Si el stack es Python, el estándar de la empresa es uv (deja este bloque). Si no, sustitúyelo por el gestor del stack (npm, cargo, etc.). -->
+
+- **Usa siempre `uv`.** Nunca `pip install`, `python -m pip`, `poetry` ni `conda`, y nunca instales nada en el Python global.
+- **Añade dependencias con `uv add <pkg>`** (dev/tests: `uv add --dev <pkg>`) y quítalas con `uv remove <pkg>`. No edites a mano las listas de dependencias de `pyproject.toml`.
+- **Ejecuta todo con `uv run <cmd>`.** No actives el `.venv` ni llames a `python` o `pytest` directamente.
+- **`uv.lock` se commitea siempre;** `.venv/` nunca.
+- **No cambies la versión de Python** (`.python-version`) sin que te lo pidan.
+
+### Estructura de carpetas
+
+- **El código de la app vive en `<app/>`.** Los tests viven en `<tests/>`.
+- **No crees carpetas de primer nivel nuevas** (`src/`, `lib/`, `utils/`…) sin que te lo pidan. Si algo no encaja en la estructura, pregunta.
+- **<Monolito: el frontend es estático en `static/`, sin paso de build.>**
+  **<Separado: el frontend vive en `frontend/` y se gestiona con `npm`.>**
+
+### Secretos y `.env`
+
+- **Nunca leas, muestres ni commitees `.env`.** `.env`, las bases de datos locales y los entornos virtuales deben estar en `.gitignore`.
+- **Toda variable de entorno nueva** se documenta en el mismo cambio, en `.env.example` (con un **valor ficticio**) y en la sección "Variables de entorno" de abajo.
+- **Ningún dato real en archivos versionados,** tampoco en `.env.example`, los tests ni los seeds: nada de teléfonos, correos, tokens, claves ni URLs internas. Usa placeholders como `cambia_esto`.
+- **Si encuentras un secreto ya versionado,** avisa. No lo "arregles" en silencio: el historial de Git lo sigue conteniendo.
+
+### Tests antes de cada commit
+
+- **Ejecuta `<COMANDO_TEST>` antes de cada commit.** Si falla, **no hagas commit**: arregla el código o informa del fallo con su salida.
+- **Todo cambio de comportamiento trae tests** del caso feliz y del caso de error principal.
+- **Los tests nunca usan la BD ni los servicios reales.** <Indica dónde está su configuración, p. ej. `tests/conftest.py`.>
+- **No borres, saltes (`skip`) ni debilites tests** para que la suite pase.
+
+### Git y flujo de trabajo
+
+- **Nunca hagas commit en `main`.** Cada tarea vive en su propia rama (y, si trabajas en paralelo, en su propio worktree de Orca).
+- **No uses `git stash` a secas.** El stash es compartido entre todos los worktrees del repo. Para apartar trabajo, haz un commit `wip:` en la rama.
+- **Haz commit, push y PR solo cuando te lo pidan. Nunca fusiones un PR:** el merge lo hace una persona tras la revisión.
+- **Mensajes de commit** con prefijo convencional: `feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`.
+- **Antes de commitear,** revisa `git status --short` y `git diff --staged` para confirmar que no se cuela `.env`, ninguna BD ni archivos ajenos a la tarea.
+- **Si cambias un código de respuesta, una dependencia o algo que no se pidió,** dilo explícitamente en tu respuesta.
+
+## Comandos
+
+```sh
+<comando para instalar dependencias>       # ej.: uv sync
+<comando para levantar la app>             # ej.: uv run uvicorn app.main:app --reload --env-file .env
+<COMANDO_TEST>                             # toda la suite, ej.: uv run pytest
+<comando para un solo test>                # ej.: uv run pytest tests/test_x.py::test_y
+<docker compose up -d>                     # si aplica (plantilla en postgres/ del repo de plantillas)
+<comando de lint/format, si existe>
+```
+
+## Variables de entorno
+
+Copia `.env.example` a `.env` (en cada worktree nuevo también: nacen sin `.env`).
+
+| Variable | Para qué | Si no está definida |
+|---|---|---|
+| `<NOMBRE>` | <descripción> | <comportamiento por defecto> |
+
+## Arquitectura
+
+<Solo lo que no se ve leyendo un archivo: flujo de datos entre módulos, invariantes, decisiones no obvias. Ejemplos de lo que vale la pena anotar:>
+
+- <Cómo arranca la app (creación de tablas, seeds, migraciones o la falta de ellas).>
+- <Dónde viven las reglas de negocio críticas (precios calculados en el servidor, permisos).>
+- <Convenciones de datos (p. ej. dinero en enteros, fechas en UTC).>
+- <Cosas acopladas a un motor o proveedor concreto (funciones SQL propias, APIs externas).>
+- <Cómo se comunica el frontend con la API.>
