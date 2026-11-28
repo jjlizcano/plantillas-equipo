@@ -1,8 +1,8 @@
 # Instalación de Orca
 
-Guía directa para instalar Orca, elegir dónde viven tus proyectos, enlazar los repositorios Git y usar Claude Code como agente.
+Guía directa para instalar Orca, elegir dónde viven tus proyectos, enlazar los repositorios Git y elegir el agente de IA (Claude Code en los ejemplos; Codex, OpenCode o Copilot también sirven).
 
-**Orca** crea y gestiona **git worktrees**: copias de trabajo aisladas del mismo repositorio, cada una con su rama, su terminal, su agente de IA y su navegador. Permite trabajar en varias features a la vez sin cambiar de rama ni pisar archivos ajenos. El flujo de uso está en el [README (Flujo 2)](../README.md#flujo-2-trabajo-en-paralelo-con-orca--claude-code).
+**Orca** crea y gestiona **git worktrees**: copias de trabajo aisladas del mismo repositorio, cada una con su rama, su terminal, su agente de IA y su navegador. Permite trabajar en varias features a la vez sin cambiar de rama ni pisar archivos ajenos. El flujo de uso está en el [README (Flujo 2)](../README.md#flujo-2-trabajo-en-paralelo-con-orca--agentes-de-ia).
 
 > Es la fase 5 del [plan de instalación completo](PLAN-INSTALACION-EQUIPO.md).
 
@@ -12,7 +12,7 @@ Guía directa para instalar Orca, elegir dónde viven tus proyectos, enlazar los
 
 - **Git** instalado y configurado (`git config --global user.name/user.email`).
 - **GitHub CLI** con sesión iniciada: `gh auth status` → "Logged in to github.com".
-- **Claude Code** instalado y con sesión iniciada: ver [`INSTALACION-CLAUDE-CODE.md`](INSTALACION-CLAUDE-CODE.md).
+- **Tu agente** instalado y con sesión iniciada: [Claude Code](INSTALACION-CLAUDE-CODE.md), o [Codex, OpenCode o Copilot](OTROS-AGENTES.md).
 
 ## 2. Instalar
 
@@ -74,17 +74,17 @@ Desarrollo/
 
 3. **Rama base:** los worktrees nuevos deben partir de `main` actualizado. Si el repo usa otra rama por defecto, fíjala con `orca repo set-base-ref`.
 
-## 5. Claude Code como agente
+## 5. Elegir el agente
 
-1. Abre **⚙️ (engranaje, abajo a la izquierda) → Configuración / Settings** y elige **Claude Code** como agente por defecto para los worktrees nuevos.
-2. Si Orca te pide la cuenta del agente, usa la **misma cuenta de la empresa** con la que iniciaste sesión en `claude`.
+1. Abre **⚙️ (engranaje, abajo a la izquierda) → Configuración / Settings** y elige tu agente por defecto para los worktrees nuevos (Claude Code, Codex u otro de la lista).
+2. Si Orca te pide la cuenta del agente, usa la **misma cuenta de la empresa** con la que iniciaste sesión en tu agente.
 3. Prueba que funciona creando un worktree desechable con el agente ya lanzado:
 
    ```sh
    orca worktree create --repo name:<repo> --name prueba-orca --agent claude --no-parent --activate
    ```
 
-   Debe abrirse el worktree con una terminal y Claude Code dentro. Pídele algo inocuo, como "resume este repo en 3 líneas", y luego elimínalo:
+   Con otro agente, cambia `--agent claude` por el suyo (p. ej. `--agent codex`). Debe abrirse el worktree con una terminal y el agente dentro. Pídele algo inocuo, como "resume este repo en 3 líneas", y luego elimínalo:
 
    ```sh
    orca worktree rm --worktree name:prueba-orca --delete-branch
@@ -95,6 +95,6 @@ Desarrollo/
 - [ ] `orca status` (🐧 `orca-ide status`) responde.
 - [ ] `orca repo list` muestra tus repositorios con rutas **fuera** de carpetas sincronizadas.
 - [ ] La carpeta de worktrees de Orca tampoco está en una carpeta sincronizada.
-- [ ] Un worktree de prueba abre Claude Code y se elimina sin errores.
+- [ ] Un worktree de prueba abre tu agente y se elimina sin errores.
 
-Siguiente paso: el [Flujo 2 del README](../README.md#flujo-2-trabajo-en-paralelo-con-orca--claude-code).
+Siguiente paso: el [Flujo 2 del README](../README.md#flujo-2-trabajo-en-paralelo-con-orca--agentes-de-ia).

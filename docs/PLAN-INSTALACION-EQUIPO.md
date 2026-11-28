@@ -3,7 +3,7 @@
 **Stack:** Python 3.13 con uv · FastAPI · Node.js LTS · PostgreSQL en Docker · Git + GitHub CLI (`gh`) · DBeaver · Bruno · Claude Code · Orca.
 **Sistemas soportados:** Windows 11 (Home o Pro), Linux (Ubuntu/Debian) y macOS.
 **Cómo usarlo:** ejecuta las fases 0 a 6 en orden. Cada fase termina con su verificación, y la fase 7 es la verificación de punta a punta. Puedes hacerlo a mano o pedírselo a Claude Code con [`PROMPT-SETUP-CLAUDE.md`](PROMPT-SETUP-CLAUDE.md).
-**Guías modulares:** Claude Code y Orca tienen además su guía propia, más detallada (inicio de sesión, permisos, `/init`, ruta de worktrees): [`INSTALACION-CLAUDE-CODE.md`](INSTALACION-CLAUDE-CODE.md) e [`INSTALACION-ORCA.md`](INSTALACION-ORCA.md).
+**Guías modulares:** Claude Code y Orca tienen además su guía propia, más detallada (inicio de sesión, permisos, `/init`, ruta de worktrees): [`INSTALACION-CLAUDE-CODE.md`](INSTALACION-CLAUDE-CODE.md) e [`INSTALACION-ORCA.md`](INSTALACION-ORCA.md). Si usas Codex, OpenCode o GitHub Copilot en lugar de Claude Code: [`OTROS-AGENTES.md`](OTROS-AGENTES.md).
 
 Convenciones:
 
