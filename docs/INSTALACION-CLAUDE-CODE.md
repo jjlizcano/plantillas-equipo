@@ -71,10 +71,10 @@ Claude Code pide aprobación antes de editar archivos o ejecutar comandos. **Lee
 {
   "permissions": {
     "allow": [
-      "Bash(uv run pytest:*)",
-      "Bash(git status:*)",
-      "Bash(git diff:*)",
-      "Bash(git log:*)"
+      "Bash(uv run pytest *)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)"
     ],
     "deny": [
       "Read(./.env)",

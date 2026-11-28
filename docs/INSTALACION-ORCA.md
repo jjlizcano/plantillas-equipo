@@ -39,7 +39,7 @@ Hay **dos carpetas** que importan, y ninguna puede estar sincronizada con la nub
 | Carpeta | Qué contiene | Valor recomendado |
 |---|---|---|
 | **Repositorios** (clon principal, rama `main`) | Un clon por proyecto | 🪟 `C:\Desarrollo` o `%USERPROFILE%\Desarrollo` · 🐧🍎 `~/Desarrollo` |
-| **Worktrees de Orca** | Una carpeta por tarea | La que Orca trae por defecto (`~/orca/workspaces`), o una carpeta dentro de `Desarrollo/`. Se cambia en los **ajustes de Orca** |
+| **Worktrees de Orca** | Una carpeta por tarea | La que Orca trae por defecto (`~/orca/workspaces`), o una carpeta dentro de `Desarrollo/`. Se cambia en **⚙️ (engranaje, abajo a la izquierda) → Configuración / Settings** |
 
 **Prohibido** usar carpetas sincronizadas: **OneDrive, Google Drive, iCloud Drive, Dropbox** o similares. La sincronización corrompe `.git`, bloquea archivos de `.venv` y `node_modules`, y sube secretos (`.env`) a la nube.
 
@@ -76,7 +76,7 @@ Desarrollo/
 
 ## 5. Claude Code como agente
 
-1. En los **ajustes de Orca**, elige **Claude Code** como agente por defecto para los worktrees nuevos.
+1. Abre **⚙️ (engranaje, abajo a la izquierda) → Configuración / Settings** y elige **Claude Code** como agente por defecto para los worktrees nuevos.
 2. Si Orca te pide la cuenta del agente, usa la **misma cuenta de la empresa** con la que iniciaste sesión en `claude`.
 3. Prueba que funciona creando un worktree desechable con el agente ya lanzado:
 
