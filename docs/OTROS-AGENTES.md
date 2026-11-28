@@ -12,10 +12,11 @@ Claude Code tiene su propia guía: [`INSTALACION-CLAUDE-CODE.md`](INSTALACION-CL
 
 | | **Claude Code** | **Codex** (OpenAI) | **OpenCode** | **GitHub Copilot CLI** |
 |---|---|---|---|---|
-| Lee `AGENTS.md` | Vía `CLAUDE.md` con `@AGENTS.md` | ✅ | ✅ (si no hay, lee `CLAUDE.md`) | ✅ (también `CLAUDE.md` y `.github/copilot-instructions.md`) |
+| Lee `AGENTS.md` | Vía `CLAUDE.md` con `@AGENTS.md` | ✅ | ✅ (si no hay, lee `CLAUDE.md`) | ✅ (también `CLAUDE.md`: recibe las reglas dos veces, ver [§5](#copilot-cli)) |
 | Genera instrucciones con `/init` | ✅ (`CLAUDE.md`) | ✅ (`AGENTS.md`) | Ver su documentación | No documentado |
 | Inicio de sesión | `claude` → navegador | `codex` → *Sign in with ChatGPT* | `/connect` dentro de la TUI | `/login` dentro de la sesión |
 | Permisos | `.claude/settings.json` | `~/.codex/config.toml` | `opencode.json` | Flags `--allow-tool` / `--deny-tool` |
+| Bloquear la **lectura** de `.env` | ✅ `Read(./.env)` | ✅ con *permission profiles* | ✅ `*.env` y `*.env.*` | ❌ no documentado: ver [§5](#copilot-cli) |
 
 **Por qué funciona con todos:** la plantilla [`AGENTS-TEMPLATE.md`](../AGENTS-TEMPLATE.md) deja las reglas en `AGENTS.md`, que es el formato que leen Codex, OpenCode y Copilot. `CLAUDE.md` es solo una línea, `@AGENTS.md`, para Claude Code. No hace falta mantener un archivo de instrucciones por agente.
 
@@ -25,7 +26,7 @@ Claude Code tiene su propia guía: [`INSTALACION-CLAUDE-CODE.md`](INSTALACION-CL
 
 1. **Las reglas del repo viven en `AGENTS.md`.** No crees `.github/copilot-instructions.md`, `GEMINI.md` ni otros archivos con reglas propias: se desincronizan. Si un agente necesita su archivo, que solo remita a `AGENTS.md`.
 2. **Cuidado con `/init` en un repo que ya tiene `AGENTS.md`.** El `/init` de Codex (y el de otros agentes) **crea o reescribe `AGENTS.md`**. En un repo existente no lo ejecutes. Si lo haces, revisa el `git diff` y conserva todas las reglas obligatorias de la plantilla.
-3. **Protege `.env` en la configuración del agente** y no solo en `AGENTS.md`: las instrucciones se pueden ignorar, los permisos no. Si el agente no permite bloquear archivos concretos, trabaja en modo con aprobación y no apruebes lecturas de `.env`.
+3. **Protege `.env` en la configuración del agente** y no solo en `AGENTS.md`: las instrucciones se pueden ignorar, los permisos no. Si el agente no permite bloquear archivos concretos (es el caso de Copilot CLI, que además lee sin pedir permiso), sigue las medidas de su sección: [§5](#copilot-cli).
 4. **El agente nunca fusiona PRs** ni hace push sin que se lo pidas. Está en la plantilla, y vale para todos.
 5. **En Orca,** elige el agente en **⚙️ (engranaje, abajo a la izquierda) → Configuración / Settings**, o al crear el worktree con `--agent <id>` (p. ej. `--agent codex`). Para los demás, usa el id que muestra Orca en su selector de agentes.
 
@@ -83,13 +84,15 @@ npm install -g @opencode/cli                       # cualquier sistema con Node.
 ```jsonc
 {
   "permissions": [
-    { "action": "read", "resource": "*",     "effect": "allow" },
-    { "action": "read", "resource": "*.env", "effect": "deny" }
+    { "action": "read", "resource": "*",              "effect": "allow" },
+    { "action": "read", "resource": "*.env",          "effect": "deny" },  // .env
+    { "action": "read", "resource": "*.env.*",        "effect": "deny" },  // .env.local, .env.production...
+    { "action": "read", "resource": "*.env.example",  "effect": "allow" }  // la plantilla sí se puede leer
   ]
 }
 ```
 
-Gana la última regla que coincide. Esta es la sintaxis de OpenCode v2; si el equipo usa la v1, la sintaxis es distinta (clave `permission`): consulta su página de permisos.
+Gana la última regla que coincide: por eso `*.env.example` va al final, después de la regla que lo deniega junto al resto de `*.env.*`. Esta es la sintaxis de OpenCode v2; si el equipo usa la v1, la sintaxis es distinta (clave `permission`): consulta su página de permisos.
 
 ---
 
@@ -109,15 +112,32 @@ npm install -g @github/copilot             # cualquier sistema (Node.js 22 o sup
 
 **Iniciar sesión:** ejecuta `copilot` y escribe `/login`. Necesitas una licencia de Copilot asignada por la organización.
 
-**Instrucciones:** lee `AGENTS.md`, `CLAUDE.md` y `.github/copilot-instructions.md`, y combina los que encuentre. Con la plantilla de la empresa no hay conflicto: `CLAUDE.md` solo contiene `@AGENTS.md`. Los cambios en estos archivos no se aplican a una sesión ya abierta: ábrela de nuevo.
+**Instrucciones:** lee `AGENTS.md`, `CLAUDE.md` y `.github/copilot-instructions.md`, y **combina todos los que encuentre**. Con la plantilla de la empresa, `CLAUDE.md` contiene `@AGENTS.md`, y Copilot también resuelve esa referencia, así que **recibe las reglas de `AGENTS.md` dos veces**. No hay conflicto funcional (son las mismas reglas), pero:
 
-**Permisos:** se controlan con flags al lanzar `copilot`. Las reglas de denegar siempre ganan, incluso con `--allow-all`:
+- **No copies las reglas a `CLAUDE.md` ni a `.github/copilot-instructions.md`.** Si alguna vez difieren de `AGENTS.md`, Copilot recibirá instrucciones contradictorias.
+- **No borres `CLAUDE.md` para evitar la duplicación:** Claude Code lo necesita.
+
+Los cambios en estos archivos no se aplican a una sesión ya abierta: ábrela de nuevo.
+
+**Permisos:** se controlan con flags al lanzar `copilot`, con la forma `tipo(argumento)` (`shell`, `read`, `write`, `url`). Las reglas de denegar siempre ganan, incluso con `--allow-all`:
 
 ```sh
 copilot --allow-tool='shell(git status)' --deny-tool='shell(git push)'
 ```
 
 No uses `--allow-all` / `--yolo` en tu máquina de trabajo. Las aprobaciones que guardas quedan en `~/.copilot/permissions-config.json`.
+
+**Proteger `.env` — limitación importante:** Copilot CLI **lee archivos sin pedir permiso** por defecto, y su documentación **no ofrece forma de denegar la lectura de un archivo concreto**: `read` solo se puede permitir o denegar entero. Por eso:
+
+1. **Bloquea al menos la escritura** de los archivos de secretos (`write(...)` sí admite rutas):
+
+   ```sh
+   copilot --deny-tool='write(.env)'
+   ```
+
+2. **Da por hecho que Copilot puede leer tu `.env`.** En los repos donde lo uses, ese `.env` solo debe tener **valores de desarrollo local** (la BD de Docker, claves de prueba), nunca credenciales de producción ni tokens personales.
+3. **Modo estricto**, si un repo maneja secretos que no pueden salir de la máquina: `copilot --deny-tool='read'` impide todas las lecturas de archivos. Es muy limitante, así que en esos repos es mejor usar un agente que sí bloquee rutas (Claude Code, Codex u OpenCode).
+4. **Revisa cada comando de shell que te pida aprobar.** Un `shell(...)` puede leer cualquier archivo, así que denegar `cat .env` no es una protección real.
 
 ### Copilot en VS Code
 
@@ -129,5 +149,5 @@ Copilot Chat en modo agente también lee `AGENTS.md`. Abre la carpeta del worktr
 
 - [ ] El agente abre dentro del repo con la cuenta de la empresa.
 - [ ] Al preguntarle "¿qué reglas obligatorias tiene este repo?", cita las de `AGENTS.md`.
-- [ ] La lectura de `.env` está denegada o requiere tu aprobación.
+- [ ] La lectura de `.env` está denegada (Claude Code, Codex, OpenCode). Con Copilot CLI: la escritura está denegada y el `.env` solo tiene valores de desarrollo local.
 - [ ] En Orca, un worktree de prueba arranca con tu agente y se elimina sin errores.
