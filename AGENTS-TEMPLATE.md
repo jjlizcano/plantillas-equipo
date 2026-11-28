@@ -5,13 +5,17 @@ Cómo usarla en un repo nuevo (o en uno que aún no la tenga):
   1. Copia este archivo a la raíz del repo como AGENTS.md.
   2. Crea un CLAUDE.md de una sola línea que lo importe (Claude Code lee CLAUDE.md, no AGENTS.md):
          @AGENTS.md
-     Así hay una única fuente de verdad para Claude Code y para cualquier otro agente
-     (Codex, Cursor, etc.) que lea AGENTS.md. Si el repo solo usa Claude Code, puedes copiar
-     esta plantilla directamente como CLAUDE.md.
+     Así hay una única fuente de verdad: Codex, OpenCode y GitHub Copilot leen AGENTS.md
+     directamente, y Claude Code lo lee a través de CLAUDE.md. No crees archivos de reglas
+     por agente (.github/copilot-instructions.md, GEMINI.md...): se desincronizan.
+     Ver docs/OTROS-AGENTES.md del repo de plantillas.
   3. Reemplaza los placeholders: <NOMBRE_PROYECTO>, <STACK>, <COMANDO_TEST> y el resto de
      textos entre <ángulos>.
   4. Borra las secciones o líneas que no apliquen (p. ej. la de frontend si es un monolito).
   5. Borra este comentario.
+
+Cuidado: en un repo que ya tiene AGENTS.md, NO ejecutes /init de Codex ni de otro agente
+sin revisar el diff: puede reescribir este archivo y borrar las reglas obligatorias.
 
 Mantenlo corto: el agente lo lee en cada sesión. Actualízalo en el mismo PR que cambie
 comandos, estructura, variables de entorno o reglas de negocio.
@@ -19,7 +23,7 @@ comandos, estructura, variables de entorno o reglas de negocio.
 
 # AGENTS.md · <NOMBRE_PROYECTO>
 
-Guía para los agentes de IA (Claude Code y otros) que trabajan en este repositorio.
+Guía para los agentes de IA (Claude Code, Codex, OpenCode, GitHub Copilot u otros) que trabajan en este repositorio.
 
 ## Proyecto
 
