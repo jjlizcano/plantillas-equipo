@@ -1,14 +1,14 @@
 # Prompt de configuración del equipo con Claude Code
 
-Sirve para que Claude Code audite tu máquina, te muestre qué tienes y qué te falta, e instale **solo lo que falta** según `PLAN-INSTALACION-EQUIPO.md`.
+Sirve para que Claude Code audite tu máquina, te muestre qué tienes y qué te falta, e instale **solo lo que falta** según [`PLAN-INSTALACION-EQUIPO.md`](PLAN-INSTALACION-EQUIPO.md).
 
 ## Antes de empezar
 
-1. **Instala Claude Code a mano.** Es lo único que no puede instalar él mismo.
+1. **Instala Claude Code a mano.** Es lo único que no puede instalar él mismo. Detalles en [`INSTALACION-CLAUDE-CODE.md`](INSTALACION-CLAUDE-CODE.md).
    - 🪟 Primero Git (`winget install --id Git.Git -e`) y luego, en PowerShell: `irm https://claude.ai/install.ps1 | iex`.
    - 🐧🍎 `curl -fsSL https://claude.ai/install.sh | bash`.
-2. **Copia los archivos** `PLAN-INSTALACION-EQUIPO.md` y `PROMPT-SETUP-CLAUDE.md` a una carpeta, por ejemplo `~/Desarrollo/plantillas/`.
-3. **Abre una terminal en esa carpeta.** Sirven `cmd`, PowerShell o bash. 🪟 Ábrela **sin** permisos de administrador: Claude te pedirá a ti los pasos que requieren admin.
+2. **Descarga este repositorio de plantillas** en `~/Desarrollo/plantillas/` (clónalo con `git clone`, o descarga el ZIP desde GitHub si aún no tienes `gh`). Basta con que `docs/` y `postgres/` estén ahí.
+3. **Abre una terminal en la carpeta `docs/`** de ese repositorio (donde están el plan y este prompt). Sirven `cmd`, PowerShell o bash. 🪟 Ábrela **sin** permisos de administrador: Claude te pedirá a ti los pasos que requieren admin.
 4. **Ejecuta `claude`,** inicia sesión si te lo pide y pega el prompt de abajo, completo.
 5. **Durante el proceso:**
    - Claude te pedirá aprobar los comandos. Lee lo que vas a aprobar.
@@ -22,7 +22,8 @@ Sirve para que Claude Code audite tu máquina, te muestre qué tienes y qué te 
 ```text
 Actúa como ingeniero DevOps del equipo. Vas a preparar ESTA máquina siguiendo el archivo
 PLAN-INSTALACION-EQUIPO.md que está en el directorio actual. Léelo completo antes de ejecutar nada.
-Trabaja en español.
+Para Claude Code y Orca, apóyate también en INSTALACION-CLAUDE-CODE.md e INSTALACION-ORCA.md
+(mismo directorio). La plantilla de PostgreSQL está en ../postgres/. Trabaja en español.
 
 ## Reglas que no puedes romper
 1. Primero auditas, luego preguntas y luego instalas. Las fases A y B son de solo lectura:
@@ -104,8 +105,8 @@ Luego DETENTE y pregúntame si apruebo el plan (todo, una parte o nada).
 
 ## Fase D · Verificación de punta a punta
 Ejecuta la Fase 7 del plan completa en una carpeta desechable dentro de Desarrollo
-(prueba-setup y prueba-front), incluyendo PostgreSQL con la plantilla compose.yaml de la
-sección 2.2, usando un .env temporal con credenciales de prueba y un DB_PORT libre.
+(prueba-setup y prueba-front), incluyendo PostgreSQL con la plantilla ../postgres/compose.yaml
+(sección 2.2), usando un .env temporal con credenciales de prueba y un DB_PORT libre.
 Para DBeaver y Bruno, que son gráficos, dame los datos exactos de conexión o de petición
 y pregúntame el resultado. Al terminar, limpia solo lo que creaste en esta fase
 (docker compose down -v de ESE proyecto de prueba y las carpetas de prueba).
