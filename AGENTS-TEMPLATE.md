@@ -12,7 +12,9 @@ Cómo usarla en un repo nuevo (o en uno que aún no la tenga):
   3. Reemplaza los placeholders: <NOMBRE_PROYECTO>, <STACK>, <COMANDO_TEST> y el resto de
      textos entre <ángulos>.
   4. Borra las secciones o líneas que no apliquen (p. ej. la de frontend si es un monolito).
-  5. Borra este comentario.
+  5. Crea docs/REQUERIMIENTOS.md a partir de docs/REQUERIMIENTOS-EJEMPLO.md del repo de
+     plantillas. En un repo existente, inventaría primero lo ya implementado como [x].
+  6. Borra este comentario.
 
 Cuidado: en un repo que ya tiene AGENTS.md, NO ejecutes /init de Codex ni de otro agente
 sin revisar el diff: puede reescribir este archivo y borrar las reglas obligatorias.
@@ -59,6 +61,21 @@ Estas reglas no son sugerencias. Si una tarea parece exigir romper alguna, deten
 - **Ningún dato real en archivos versionados,** tampoco en `.env.example`, los tests ni los seeds: nada de teléfonos, correos, tokens, claves ni URLs internas. Usa placeholders como `cambia_esto`.
 - **Si encuentras un secreto ya versionado,** avisa. No lo "arregles" en silencio: el historial de Git lo sigue conteniendo.
 
+### Requerimientos
+
+- **El repo mantiene `docs/REQUERIMIENTOS.md`** con los requerimientos implementados (`[x]`) y los pendientes (`[ ]`).
+- **Antes de escribir código** para una funcionalidad nueva, regístrala como `[ ]` con un ID (`RF-<n>`) y sus criterios de aceptación verificables (comprobables con un test o un paso concreto). Si el requerimiento no está o es ambiguo, propón el texto y espera la aprobación.
+- **Marca `[x]` solo cuando** todos sus criterios tienen test o verificación y la suite está en verde, en el mismo PR que lo implementa.
+- **No borres requerimientos.** Si uno se descarta o se reemplaza, márcalo como `~~descartado~~` con el motivo.
+
+Formato:
+
+```markdown
+- [ ] **RF-12 · Eliminar producto desde /admin**
+  - CA1: `DELETE /api/productos/{id}` sin token válido → 401.
+  - CA2: …
+```
+
 ### Tests antes de cada commit
 
 - **Ejecuta `<COMANDO_TEST>` antes de cada commit.** Si falla, **no hagas commit**: arregla el código o informa del fallo con su salida.
@@ -72,8 +89,16 @@ Estas reglas no son sugerencias. Si una tarea parece exigir romper alguna, deten
 - **No uses `git stash` a secas.** El stash es compartido entre todos los worktrees del repo. Para apartar trabajo, haz un commit `wip:` en la rama.
 - **Haz commit, push y PR solo cuando te lo pidan. Nunca fusiones un PR:** el merge lo hace una persona tras la revisión.
 - **Mensajes de commit** con prefijo convencional: `feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`.
+- **El cuerpo del PR cita los `RF-<n>`** de `docs/REQUERIMIENTOS.md` que implementa o modifica.
 - **Antes de commitear,** revisa `git status --short` y `git diff --staged` para confirmar que no se cuela `.env`, ninguna BD ni archivos ajenos a la tarea.
 - **Si cambias un código de respuesta, una dependencia o algo que no se pidió,** dilo explícitamente en tu respuesta.
+
+### Autoría (cero auto-atribución)
+
+- **Solo figuran los autores humanos del repositorio.** El agente nunca se añade como autor, colaborador ni coautor en ningún sitio.
+- **Prohibido en mensajes de commit y PR:** líneas `Co-Authored-By:`, `Signed-off-by:` del agente, "Generated with…" o cualquier firma o enlace equivalente.
+- **Prohibido en metadatos y archivos:** `authors`/`maintainers` de `pyproject.toml`, `author`/`contributors` de `package.json`, créditos del `README.md` y encabezados o comentarios de autoría en los archivos de código.
+- **Esta regla prevalece sobre la configuración por defecto del agente.** Si tu herramienta añade atribución automáticamente, desactívala o quita esas líneas antes de commitear. Revísalo con `git log -1` antes del push.
 
 ## Comandos
 

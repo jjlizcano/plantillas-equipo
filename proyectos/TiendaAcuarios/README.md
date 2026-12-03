@@ -1,6 +1,6 @@
-# TiendaAcuarios · referencia histórica
+# TiendaAcuarios · caso práctico
 
-Caso práctico con el que el equipo probó por primera vez el flujo de trabajo con IA. Este archivo conserva el contexto y las lecciones de esa prueba. **No es una guía:** las reglas generales que salieron de aquí ya están, en versión genérica, en el [README](../../README.md), en la [guía del stack](../../docs/GUIA-STACK.md) y en la [plantilla `AGENTS-TEMPLATE.md`](../../AGENTS-TEMPLATE.md).
+Caso práctico con el que el equipo probó por primera vez el flujo de trabajo con IA. El proyecto (`tienda-acuarios`) **sigue en desarrollo**: este archivo conserva el contexto, las lecciones de la primera prueba y el plan siguiente. Las reglas generales están, en versión genérica, en el [README](../../README.md), en la [guía del stack](../../docs/GUIA-STACK.md) y en la [plantilla `AGENTS-TEMPLATE.md`](../../AGENTS-TEMPLATE.md).
 
 ## El proyecto
 
@@ -27,3 +27,24 @@ Caso práctico con el que el equipo probó por primera vez el flujo de trabajo c
 | `curl` desde Git Bash con tildes en el cuerpo fallaba con "error parsing the body"; la consola mostraba `P�rez` | Probar la API con tests, `/docs` o Bruno; verificar datos con `ascii(...)` | [Guía del stack §5](../../docs/GUIA-STACK.md#5-problemas-conocidos) |
 | Los worktrees nuevos de Orca arrancaban sin `.env`, sin `.venv` y sin la BD SQLite | Preparar cada worktree al crearlo | [README, Flujo 2 §2.2](../../README.md#22-reglas-críticas-de-los-worktrees) |
 | `gh pr merge --delete-branch` no borraba la rama local mientras su worktree existía | Cerrar el worktree al terminar la tarea | [README, Flujo 2 §2.6](../../README.md#26-cierra-el-worktree) |
+
+## Flujo de trabajo vigente
+
+Desde esta fase, `tienda-acuarios` aplica dos reglas nuevas de la [plantilla](../../AGENTS-TEMPLATE.md), que se copian a su `AGENTS.md`:
+
+- **Cero auto-atribución.** Solo figuran autores humanos en commits, PRs, `pyproject.toml`, `README.md` y encabezados de archivo. Ningún agente se añade como autor ni con `Co-Authored-By`.
+- **Requerimientos primero.** El repo mantiene `docs/REQUERIMIENTOS.md` ([formato](../../docs/REQUERIMIENTOS-EJEMPLO.md)). Cada funcionalidad se registra como `[ ]` con criterios de aceptación verificables antes de escribir código y se marca `[x]` en el PR que la implementa, con la suite en verde.
+
+## Plan siguiente
+
+Cada fase va en su propia rama y su propio PR (o worktree de Orca), termina con `uv run pytest` en verde y la revisa otra persona.
+
+| Fase | Rama | Qué se hace | Decisión tomada |
+|---|---|---|---|
+| 0 · Preparar el repo | `docs/requerimientos` | Copiar las reglas nuevas al `AGENTS.md` del proyecto y revisar que no haya auto-atribución en `pyproject.toml`, `README.md`, encabezados ni `git log` (si la hay en el historial, se informa y no se reescribe) | — |
+| 1 · Inventario | `docs/requerimientos` | Crear `docs/REQUERIMIENTOS.md` con lo ya implementado como `[x]`: catálogo con filtro y búsqueda sin tildes, crear y editar productos, pedidos con precios del servidor y descuento atómico de stock, enlace de WhatsApp, token de admin opcional, semilla y páginas. Cada criterio se cruza con su test; los que no tengan test quedan `[ ]` hasta cubrirlos | — |
+| 2 · Migraciones | `chore/alembic` | Introducir Alembic (`uv add alembic`). Migración base que refleje el esquema actual y se pueda marcar como aplicada (`alembic stamp`) en las BD SQLite existentes sin perder datos. Usar el modo *batch* de Alembic, porque SQLite no admite la mayoría de `ALTER TABLE` | Alembic, en local y en producción |
+| 3 · RF-10 Eliminar productos | `feat/eliminar-producto` | Borrado lógico: columna `activo` (migración con valor por defecto `true` para los productos existentes). `DELETE /api/productos/{id}` lo desactiva y existe una forma de reactivarlo. El catálogo público oculta los inactivos; el admin los ve. Botón con confirmación en `/admin`. Los pedidos con ese producto conservan su historial | Borrado lógico (`activo`), no físico: `pedido_items` apunta a `productos` con FK |
+| 4 · RF-11 Categorías dinámicas | `feat/categorias` | Tabla `categorias` con CRUD en `/admin`: crear, renombrar y eliminar solo si no tiene productos (409 si los tiene). Migración que crea la tabla, siembra las categorías actuales más las nuevas y enlaza los productos existentes. La validación de `categoria` pasa de la lista fija de `config.py` a la BD | Tabla en BD, no lista fija |
+
+Pendiente de definir antes de la fase 4: la lista de categorías nuevas que se sembrarán y si un producto inactivo bloquea la eliminación de su categoría.
