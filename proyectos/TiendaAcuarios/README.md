@@ -47,4 +47,7 @@ Cada fase va en su propia rama y su propio PR (o worktree de Orca), termina con 
 | 3 · RF-10 Eliminar productos | `feat/eliminar-producto` | Borrado lógico: columna `activo` (migración con valor por defecto `true` para los productos existentes). `DELETE /api/productos/{id}` lo desactiva y existe una forma de reactivarlo. El catálogo público oculta los inactivos; el admin los ve. Botón con confirmación en `/admin`. Los pedidos con ese producto conservan su historial | Borrado lógico (`activo`), no físico: `pedido_items` apunta a `productos` con FK |
 | 4 · RF-11 Categorías dinámicas | `feat/categorias` | Tabla `categorias` con CRUD en `/admin`: crear, renombrar y eliminar solo si no tiene productos (409 si los tiene). Migración que crea la tabla, siembra las categorías actuales más las nuevas y enlaza los productos existentes. La validación de `categoria` pasa de la lista fija de `config.py` a la BD | Tabla en BD, no lista fija |
 
-Pendiente de definir antes de la fase 4: la lista de categorías nuevas que se sembrarán y si un producto inactivo bloquea la eliminación de su categoría.
+Decisiones de la fase 4:
+
+- **Semilla de categorías:** las cinco actuales (Iluminación, Filtros, Sustratos, Acondicionadores, Accesorios) más Alimentos, Peces, Plantas naturales, Urnas y Acuarios, Calefacción y Aireación, y Medicamentos y Tests. Después se ajustan desde `/admin`.
+- **Productos inactivos:** también impiden eliminar su categoría (`409 Conflict`), para mantener íntegra la llave foránea y poder reactivarlos sin problemas.
