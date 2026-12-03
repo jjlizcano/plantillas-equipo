@@ -11,6 +11,7 @@ Los flujos sirven con cualquier agente: **Claude Code** (el que usamos en los ej
 | Archivo | Qué es |
 |---|---|
 | [`AGENTS-TEMPLATE.md`](AGENTS-TEMPLATE.md) | Plantilla para el `AGENTS.md` / `CLAUDE.md` de cada repositorio (placeholders `<NOMBRE_PROYECTO>`, `<STACK>`, `<COMANDO_TEST>`) |
+| [`docs/REQUERIMIENTOS-EJEMPLO.md`](docs/REQUERIMIENTOS-EJEMPLO.md) | Plantilla del `docs/REQUERIMIENTOS.md` que mantiene cada repositorio (implementados `[x]`, pendientes `[ ]`, criterios de aceptación) |
 | [`docs/INSTALACION-CLAUDE-CODE.md`](docs/INSTALACION-CLAUDE-CODE.md) | Instalar Claude Code (Windows, Linux, macOS), iniciar sesión, permisos básicos y `/init` |
 | [`docs/OTROS-AGENTES.md`](docs/OTROS-AGENTES.md) | Codex, OpenCode y GitHub Copilot: instalación, inicio de sesión, qué archivo de instrucciones leen y cómo proteger `.env` |
 | [`docs/INSTALACION-ORCA.md`](docs/INSTALACION-ORCA.md) | Instalar Orca, ruta base de proyectos, enlazar repos y elegir el agente |
@@ -24,7 +25,9 @@ Los flujos sirven con cualquier agente: **Claude Code** (el que usamos en los ej
 
 1. **Prepara tu máquina** con el [plan de instalación](docs/PLAN-INSTALACION-EQUIPO.md), a mano o con el [prompt de setup](docs/PROMPT-SETUP-CLAUDE.md). Si solo te faltan las herramientas de IA: tu agente ([Claude Code](docs/INSTALACION-CLAUDE-CODE.md), o [Codex, OpenCode o Copilot](docs/OTROS-AGENTES.md)) y [Orca](docs/INSTALACION-ORCA.md).
 2. **Lee este README completo** y la [guía del stack](docs/GUIA-STACK.md) antes de tocar cualquier repositorio.
-3. **En cada repositorio nuevo,** crea su `AGENTS.md` (y un `CLAUDE.md` con la línea `@AGENTS.md`) a partir de [`AGENTS-TEMPLATE.md`](AGENTS-TEMPLATE.md).
+3. **En cada repositorio nuevo,** crea su `AGENTS.md` (y un `CLAUDE.md` con la línea `@AGENTS.md`) a partir de [`AGENTS-TEMPLATE.md`](AGENTS-TEMPLATE.md), y su `docs/REQUERIMIENTOS.md` a partir de [`docs/REQUERIMIENTOS-EJEMPLO.md`](docs/REQUERIMIENTOS-EJEMPLO.md).
+
+> **Autoría:** en commits, PRs, `pyproject.toml`, `package.json`, `README.md` y encabezados de archivo solo figuran personas. Ningún agente se añade como autor ni con `Co-Authored-By`; si tu herramienta lo hace por defecto, desactívalo. Ver la sección "Autoría" de [`AGENTS-TEMPLATE.md`](AGENTS-TEMPLATE.md).
 
 ## ¿Qué flujo uso?
 
@@ -40,7 +43,7 @@ Los dos flujos terminan igual: tests en verde → PR → revisión de otra perso
 ## Flujo 1: Trabajo con un agente de IA (tareas puntuales / solo)
 
 ```
-main actualizado → rama feature → AGENTS.md/CLAUDE.md → implementación → tests → commit + push → PR → revisión → merge
+main actualizado → rama feature → AGENTS.md/CLAUDE.md → requerimiento en docs/REQUERIMIENTOS.md → implementación → tests → commit + push → PR → revisión → merge
 ```
 
 ### 1.1 Crea la rama de la tarea
@@ -58,7 +61,11 @@ git switch -c feat/<nombre-corto>       # o fix/..., docs/..., chore/...
 - **Ya existe: no ejecutes `/init`.** En varios agentes (p. ej. Codex), `/init` crea o reescribe `AGENTS.md` y puede borrar las reglas obligatorias. Ver [otros agentes](docs/OTROS-AGENTES.md#2-reglas-comunes-uses-el-agente-que-uses).
 - **La tarea cambia** comandos, estructura, variables de entorno o reglas de negocio: el mismo PR actualiza `AGENTS.md`.
 
-### 1.3 Implementa con el agente
+### 1.3 Registra el requerimiento
+
+Antes de escribir código, la funcionalidad tiene que estar en `docs/REQUERIMIENTOS.md` como `[ ]`, con su ID (`RF-<n>`) y criterios de aceptación verificables. Si no está, pide al agente que proponga el texto y apruébalo antes de que implemente. Al terminar, el mismo PR la marca `[x]`. Formato: [`docs/REQUERIMIENTOS-EJEMPLO.md`](docs/REQUERIMIENTOS-EJEMPLO.md).
+
+### 1.4 Implementa con el agente
 
 Abre tu agente dentro del repo:
 
@@ -72,7 +79,7 @@ Abre tu agente dentro del repo:
 - **Pide que verifique de verdad:** que ejecute los tests, levante el servidor o llame a la API. Que escriba el código no basta.
 - **Revisa lo que reporta.** Si cambió algo que no pediste (un código HTTP, una dependencia), tiene que decirlo.
 
-### 1.4 Valida con los tests
+### 1.5 Valida con los tests
 
 ```sh
 <COMANDO_TEST>          # el del AGENTS.md del repo, p. ej. uv run pytest
@@ -80,7 +87,7 @@ Abre tu agente dentro del repo:
 
 **Sin tests en verde no hay commit.** Aplica también al agente.
 
-### 1.5 Commit, push y PR
+### 1.6 Commit, push y PR
 
 ```sh
 git status --short                      # ¿aparece .env, una BD local o algo inesperado?
@@ -90,9 +97,9 @@ git push -u origin feat/<nombre-corto>
 gh pr create --base main --title "feat: <qué cambia>" --body "Qué cambia... Cómo se probó..."
 ```
 
-El cuerpo del PR dice **qué cambia** y **cómo se probó**. Si cierra un issue, incluye `Closes #<n>`.
+El cuerpo del PR dice **qué cambia**, **cómo se probó** y qué **`RF-<n>`** cubre. Si cierra un issue, incluye `Closes #<n>`. Antes del push, `git log -1` no debe mostrar ninguna línea `Co-Authored-By` ni firma de un agente.
 
-### 1.6 Revisión y merge
+### 1.7 Revisión y merge
 
 - **Otra persona del equipo revisa** y aprueba el PR. Nadie fusiona su propio PR sin revisión, y el agente nunca fusiona.
 - Tras la aprobación: `gh pr merge <n> --merge --delete-branch`, y vuelve a `main` con `git switch main && git pull --ff-only`.
@@ -106,7 +113,7 @@ Para features concurrentes. Cada tarea vive en su **propio worktree de Orca**: o
 Cada worktree puede llevar un agente distinto: en los comandos de abajo, cambia `--agent claude` por el de tu agente (p. ej. `--agent codex`) o elige el agente por defecto en **⚙️ → Configuración / Settings** de Orca.
 
 ```
-Crear worktree en Orca → preparar el worktree (.env, dependencias, BD) → AGENTS.md/CLAUDE.md → implementar
+Crear worktree en Orca → preparar el worktree (.env, dependencias, BD) → AGENTS.md/CLAUDE.md → requerimiento → implementar
 → tests → gh pr create → revisión de otro miembro → merge a main → cerrar worktree
 ```
 
@@ -141,7 +148,7 @@ orca worktree create --repo name:<repo> --name issue-<n> --issue <n> --no-parent
 
 ### 2.3 Implementa con el agente en el worktree
 
-Igual que en el [paso 1.3](#13-implementa-con-el-agente): el agente lee el `AGENTS.md` del repo al empezar. Si usas Copilot en VS Code, abre la carpeta del worktree, no la del clon principal. Usa el **navegador de Orca** del worktree para que verifique el frontend.
+Igual que en los pasos [1.3](#13-registra-el-requerimiento) y [1.4](#14-implementa-con-el-agente): el requerimiento se registra en `docs/REQUERIMIENTOS.md` antes de escribir código y el agente lee el `AGENTS.md` del repo al empezar. Si usas Copilot en VS Code, abre la carpeta del worktree, no la del clon principal. Usa el **navegador de Orca** del worktree para que verifique el frontend.
 
 ### 2.4 Valida con los tests
 
