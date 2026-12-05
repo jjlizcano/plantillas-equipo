@@ -12,9 +12,11 @@ Cómo usarla en un repo nuevo (o en uno que aún no la tenga):
   3. Reemplaza los placeholders: <NOMBRE_PROYECTO>, <STACK>, <COMANDO_TEST> y el resto de
      textos entre <ángulos>.
   4. Borra las secciones o líneas que no apliquen (p. ej. la de frontend si es un monolito).
-  5. Crea docs/REQUERIMIENTOS.md a partir de docs/REQUERIMIENTOS-EJEMPLO.md del repo de
+  5. Si el equipo usa Claude Code, copia .claude/settings.json del repo de plantillas al repo
+     (Modo Advisor y bloqueo de .env; ver docs/INSTALACION-CLAUDE-CODE.md).
+  6. Crea docs/REQUERIMIENTOS.md a partir de docs/REQUERIMIENTOS-EJEMPLO.md del repo de
      plantillas. En un repo existente, inventaría primero lo ya implementado como [x].
-  6. Borra este comentario.
+  7. Borra este comentario.
 
 Cuidado: en un repo que ya tiene AGENTS.md, NO ejecutes /init de Codex ni de otro agente
 sin revisar el diff: puede reescribir este archivo y borrar las reglas obligatorias.
@@ -92,6 +94,13 @@ Formato:
 - **El cuerpo del PR cita los `RF-<n>`** de `docs/REQUERIMIENTOS.md` que implementa o modifica.
 - **Antes de commitear,** revisa `git status --short` y `git diff --staged` para confirmar que no se cuela `.env`, ninguna BD ni archivos ajenos a la tarea.
 - **Si cambias un código de respuesta, una dependencia o algo que no se pidió,** dilo explícitamente en tu respuesta.
+
+### Modelos (Claude Code · Modo Advisor)
+
+<!-- Solo aplica a Claude Code con el .claude/settings.json del repo de plantillas. Los demás agentes lo ignoran. -->
+
+- **Ejecutas con Sonnet y Opus es tu asesor.** Los subagentes corren en Haiku.
+- **Consulta al asesor (`consult the advisor`) antes de** decisiones de arquitectura, migraciones o cambios de esquema de la base de datos, y cambios complejos que toquen varios archivos. Si el asesor no está disponible, detente y pregunta antes de seguir.
 
 ### Autoría (cero auto-atribución)
 

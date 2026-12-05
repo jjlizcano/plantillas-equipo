@@ -113,6 +113,7 @@ compose.yaml
 | | `gh pr merge <n> --merge --delete-branch` | Fusionar y borrar la rama remota |
 | **claude** | `claude` / `claude doctor` | Abrir una sesión / diagnosticar la instalación |
 | | `/init`, `/permissions`, `/status` | Generar `CLAUDE.md`, revisar permisos, ver cuenta y modelo |
+| | `/model`, `/advisor`, `/usage` | Ver o cambiar el modelo principal y el asesor (Modo Advisor), ver el consumo |
 | **orca** (🐧 `orca-ide`) | `orca worktree create --repo name:<repo> --name <tarea> --no-parent` | Nuevo espacio de trabajo |
 | | `orca worktree list` | Listar espacios de trabajo |
 | | `orca worktree rm --worktree name:<tarea> --delete-branch` | Eliminar un espacio de trabajo |
