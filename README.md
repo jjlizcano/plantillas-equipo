@@ -12,7 +12,8 @@ Los flujos sirven con cualquier agente: **Claude Code** (el que usamos en los ej
 |---|---|
 | [`AGENTS-TEMPLATE.md`](AGENTS-TEMPLATE.md) | Plantilla para el `AGENTS.md` / `CLAUDE.md` de cada repositorio (placeholders `<NOMBRE_PROYECTO>`, `<STACK>`, `<COMANDO_TEST>`) |
 | [`docs/REQUERIMIENTOS-EJEMPLO.md`](docs/REQUERIMIENTOS-EJEMPLO.md) | Plantilla del `docs/REQUERIMIENTOS.md` que mantiene cada repositorio (implementados `[x]`, pendientes `[ ]`, criterios de aceptación) |
-| [`docs/INSTALACION-CLAUDE-CODE.md`](docs/INSTALACION-CLAUDE-CODE.md) | Instalar Claude Code (Windows, Linux, macOS), iniciar sesión, permisos básicos y `/init` |
+| [`docs/INSTALACION-CLAUDE-CODE.md`](docs/INSTALACION-CLAUDE-CODE.md) | Instalar Claude Code (Windows, Linux, macOS), iniciar sesión, permisos básicos, Modo Advisor y `/init` |
+| [`.claude/settings.json`](.claude/settings.json) | Configuración recomendada de Claude Code para copiar en cada repo: Modo Advisor (Sonnet + Opus asesor + subagentes en Haiku) y bloqueo de lectura de `.env` |
 | [`docs/OTROS-AGENTES.md`](docs/OTROS-AGENTES.md) | Codex, OpenCode y GitHub Copilot: instalación, inicio de sesión, qué archivo de instrucciones leen y cómo proteger `.env` |
 | [`docs/INSTALACION-ORCA.md`](docs/INSTALACION-ORCA.md) | Instalar Orca, ruta base de proyectos, enlazar repos y elegir el agente |
 | [`docs/PLAN-INSTALACION-EQUIPO.md`](docs/PLAN-INSTALACION-EQUIPO.md) | Instalación completa del entorno por fases (Git, Node, uv, Docker, gh, herramientas, Orca, Claude Code) |
@@ -25,7 +26,7 @@ Los flujos sirven con cualquier agente: **Claude Code** (el que usamos en los ej
 
 1. **Prepara tu máquina** con el [plan de instalación](docs/PLAN-INSTALACION-EQUIPO.md), a mano o con el [prompt de setup](docs/PROMPT-SETUP-CLAUDE.md). Si solo te faltan las herramientas de IA: tu agente ([Claude Code](docs/INSTALACION-CLAUDE-CODE.md), o [Codex, OpenCode o Copilot](docs/OTROS-AGENTES.md)) y [Orca](docs/INSTALACION-ORCA.md).
 2. **Lee este README completo** y la [guía del stack](docs/GUIA-STACK.md) antes de tocar cualquier repositorio.
-3. **En cada repositorio nuevo,** crea su `AGENTS.md` (y un `CLAUDE.md` con la línea `@AGENTS.md`) a partir de [`AGENTS-TEMPLATE.md`](AGENTS-TEMPLATE.md), y su `docs/REQUERIMIENTOS.md` a partir de [`docs/REQUERIMIENTOS-EJEMPLO.md`](docs/REQUERIMIENTOS-EJEMPLO.md).
+3. **En cada repositorio nuevo,** crea su `AGENTS.md` (y un `CLAUDE.md` con la línea `@AGENTS.md`) a partir de [`AGENTS-TEMPLATE.md`](AGENTS-TEMPLATE.md), y su `docs/REQUERIMIENTOS.md` a partir de [`docs/REQUERIMIENTOS-EJEMPLO.md`](docs/REQUERIMIENTOS-EJEMPLO.md). Si usas Claude Code, copia también [`.claude/settings.json`](.claude/settings.json) (Modo Advisor y bloqueo de `.env`).
 
 > **Autoría:** en commits, PRs, `pyproject.toml`, `package.json`, `README.md` y encabezados de archivo solo figuran personas. Ningún agente se añade como autor ni con `Co-Authored-By`; si tu herramienta lo hace por defecto, desactívalo. Ver la sección "Autoría" de [`AGENTS-TEMPLATE.md`](AGENTS-TEMPLATE.md).
 
