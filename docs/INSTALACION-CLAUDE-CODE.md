@@ -73,7 +73,6 @@ Claude Code pide aprobación antes de editar archivos o ejecutar comandos. **Lee
     "allow": [
       "Bash(uv run pytest *)",
       "Bash(git status *)",
-      "Bash(git diff *)",
       "Bash(git log *)"
     ],
     "deny": [
