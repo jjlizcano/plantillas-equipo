@@ -197,4 +197,4 @@ Si el worktree levantó su propia BD en Docker, bórrala antes desde su carpeta 
 ## Mantener estas plantillas
 
 - Las guías de este repo son **genéricas**: nada específico de un proyecto. Los casos prácticos van en [`proyectos/<NombreProyecto>/`](proyectos/).
-- Cambios a estas plantillas: rama + PR, como cualquier otro repo. Su propio CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) valida `postgres/compose.yaml` y los enlaces internos de los `.md`; pruébalo en local con `uv run --no-project python .github/scripts/check_links.py`.
+- Cambios a estas plantillas: rama + PR, como cualquier otro repo.
