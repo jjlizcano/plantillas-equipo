@@ -161,6 +161,8 @@ Todo proyecto nuevo lleva CI **desde el primer commit**. La plantilla es [`templ
    cp <ruta-de-plantillas>/templates/ci.yml .github/workflows/ci.yml
    ```
 
+   **Antes del primer push,** añade las dependencias de test (`uv add --dev pytest httpx2`) y commitea al menos un test (p. ej. `GET /salud`). Sin `pytest` el paso falla al arrancar, y sin tests pytest termina con código 5 ("no tests collected"): en ambos casos `Tests` sale en rojo.
+
 2. **Si el proyecto usa PostgreSQL** en lugar de SQLite, descomenta los bloques `services:` y `env:` de la plantilla. GitHub levanta un contenedor `postgres:17` de usar y tirar, con credenciales de prueba, durante el job. Ajusta las variables de `env:` a las que lea tu app (las de `.env.example`).
 3. Commit, push y PR: comprueba que el check **Tests** sale en verde (`gh pr checks <n>`).
 4. **Protege `main`** con un Branch Ruleset que exija ese check. Pasos en la [fase 3.1 del plan de instalación](PLAN-INSTALACION-EQUIPO.md#31-proteger-main-con-un-branch-ruleset).

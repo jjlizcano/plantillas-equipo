@@ -330,7 +330,7 @@ En *GitHub → el repo → Settings → Rules → Rulesets → New ruleset → N
 | Target branches | *Add target → Include default branch* (`main`) |
 | Restrict deletions | ✅ |
 | Block force pushes | ✅ |
-| Require a pull request before merging | ✅, con *Required approvals* = **1** (la revisión de otra persona) |
+| Require a pull request before merging | ✅, con *Required approvals* = **1** (la revisión de otra persona) y ✅ *Dismiss stale pull request approvals when new commits are pushed* |
 | Require status checks to pass | ✅ → *Add checks* → **`Tests`** (origen: GitHub Actions) |
 
 Alternativa por CLI. Guarda esto como `ruleset.json` (fuera del repo o sin commitearlo):
@@ -363,7 +363,7 @@ gh api --method POST repos/<organización>/<repo>/rulesets --input ruleset.json
 
 **Verificar:** `gh api repos/<organización>/<repo>/rulesets` lista `main protegida` con `"enforcement": "active"`, y en un PR abierto el botón de merge queda bloqueado hasta que `Tests` pasa y hay una aprobación.
 
-- **Repos privados:** los rulesets en repos privados necesitan un plan de pago de GitHub (Team o Enterprise para organizaciones). Con el plan Free solo funcionan en repos públicos; si la organización está en Free, avisa a quien la administre.
+- **Depende del plan de GitHub:** la documentación de GitHub describe los rulesets para organizaciones con **GitHub Team o Enterprise**. Si la organización está en otro plan y el repo es privado, puede que el ruleset no esté disponible o no se aplique: comprueba en *Settings → Rules* que aparece como *Active* y, si no, avisa a quien administre la organización.
 - **Si renombras el job `Tests`** en el workflow, actualiza el ruleset: si no, los PRs esperan un check que nunca llega.
 
 ---

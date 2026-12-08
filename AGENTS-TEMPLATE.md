@@ -17,7 +17,9 @@ Cómo usarla en un repo nuevo (o en uno que aún no la tenga):
   6. Crea docs/REQUERIMIENTOS.md a partir de docs/REQUERIMIENTOS-EJEMPLO.md del repo de
      plantillas. En un repo existente, inventaría primero lo ya implementado como [x].
   7. Copia templates/ci.yml del repo de plantillas a .github/workflows/ci.yml (CI con uv +
-     pytest; si usas PostgreSQL, descomenta su bloque). Tras el primer PR con el check "Tests"
+     pytest; si usas PostgreSQL, descomenta su bloque). Antes del primer push, ejecuta
+     `uv add --dev pytest httpx2` y commitea al menos un test: sin pytest o sin tests, el
+     check sale en rojo. Tras el primer PR con el check "Tests"
      en verde, protege main con el Branch Ruleset de docs/PLAN-INSTALACION-EQUIPO.md (fase 3.1).
   8. Borra este comentario.
 

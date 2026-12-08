@@ -5,7 +5,8 @@ lleva ancla (#seccion), que el documento destino tenga ese encabezado (con el
 mismo algoritmo de anclas que usa GitHub). Ignora los enlaces externos
 (http, https, mailto) y los que están dentro de bloques de código.
 
-Uso: python3 .github/scripts/check_links.py   (desde la raíz del repo)
+Uso (desde la raíz del repo): uv run --no-project python .github/scripts/check_links.py
+En GitHub Actions se ejecuta con python3 del runner.
 Sale con código 1 si encuentra algún enlace roto.
 """
 

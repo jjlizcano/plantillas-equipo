@@ -2,8 +2,10 @@
 #
 # Cómo usarla en un proyecto nuevo (desde el primer commit):
 #   1. Cópiala a .github/workflows/ci.yml del proyecto.
-#   2. Haz push y abre el primer PR: el job "Tests" tiene que salir en verde.
-#   3. En GitHub, crea el Branch Ruleset que protege main y exige el check "Tests"
+#   2. Antes del primer push: `uv add --dev pytest httpx2` y commitea al menos un test.
+#      Sin pytest el paso falla al arrancar; sin tests, pytest sale con código 5.
+#   3. Haz push y abre el primer PR: el job "Tests" tiene que salir en verde.
+#   4. En GitHub, crea el Branch Ruleset que protege main y exige el check "Tests"
 #      (pasos en docs/PLAN-INSTALACION-EQUIPO.md, fase 3.1, del repo de plantillas).
 #
 # No cambies el nombre del job ("Tests"): el ruleset exige el check por ese nombre.
