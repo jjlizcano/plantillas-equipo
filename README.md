@@ -20,6 +20,7 @@ Los flujos sirven con cualquier agente: **Claude Code** (el que usamos en los ej
 | [`docs/PROMPT-SETUP-CLAUDE.md`](docs/PROMPT-SETUP-CLAUDE.md) | Prompt para que Claude Code audite tu máquina e instale solo lo que falta según el plan |
 | [`docs/GUIA-STACK.md`](docs/GUIA-STACK.md) | Referencia técnica: Python con uv, arquitectura (monolito o frontend separado), comandos esenciales y problemas conocidos |
 | [`postgres/`](postgres/) | `compose.yaml` y `.env.example` base de PostgreSQL para copiar en cada proyecto |
+| [`templates/ci.yml`](templates/ci.yml) | Workflow de GitHub Actions (uv + pytest, PostgreSQL opcional) para copiar en `.github/workflows/ci.yml` de cada proyecto. Ver la [guía del stack §6](docs/GUIA-STACK.md#6-integración-continua-github-actions) |
 | [`proyectos/`](proyectos/) | Casos prácticos y notas históricas de proyectos concretos (p. ej. [`TiendaAcuarios`](proyectos/TiendaAcuarios/README.md)) |
 
 ## Primeros pasos para un miembro nuevo
@@ -27,6 +28,7 @@ Los flujos sirven con cualquier agente: **Claude Code** (el que usamos en los ej
 1. **Prepara tu máquina** con el [plan de instalación](docs/PLAN-INSTALACION-EQUIPO.md), a mano o con el [prompt de setup](docs/PROMPT-SETUP-CLAUDE.md). Si solo te faltan las herramientas de IA: tu agente ([Claude Code](docs/INSTALACION-CLAUDE-CODE.md), o [Codex, OpenCode o Copilot](docs/OTROS-AGENTES.md)) y [Orca](docs/INSTALACION-ORCA.md).
 2. **Lee este README completo** y la [guía del stack](docs/GUIA-STACK.md) antes de tocar cualquier repositorio.
 3. **En cada repositorio nuevo,** crea su `AGENTS.md` (y un `CLAUDE.md` con la línea `@AGENTS.md`) a partir de [`AGENTS-TEMPLATE.md`](AGENTS-TEMPLATE.md), y su `docs/REQUERIMIENTOS.md` a partir de [`docs/REQUERIMIENTOS-EJEMPLO.md`](docs/REQUERIMIENTOS-EJEMPLO.md). Si usas Claude Code, copia también [`.claude/settings.json`](.claude/settings.json) (Modo Advisor y bloqueo de `.env`).
+4. **Desde el primer commit,** copia [`templates/ci.yml`](templates/ci.yml) a `.github/workflows/ci.yml` y, tras el primer PR con el check `Tests` en verde, protege `main` con el [Branch Ruleset](docs/PLAN-INSTALACION-EQUIPO.md#31-proteger-main-con-un-branch-ruleset).
 
 > **Autoría:** en commits, PRs, `pyproject.toml`, `package.json`, `README.md` y encabezados de archivo solo figuran personas. Ningún agente se añade como autor ni con `Co-Authored-By`; si tu herramienta lo hace por defecto, desactívalo. Ver la sección "Autoría" de [`AGENTS-TEMPLATE.md`](AGENTS-TEMPLATE.md).
 
@@ -195,4 +197,4 @@ Si el worktree levantó su propia BD en Docker, bórrala antes desde su carpeta 
 ## Mantener estas plantillas
 
 - Las guías de este repo son **genéricas**: nada específico de un proyecto. Los casos prácticos van en [`proyectos/<NombreProyecto>/`](proyectos/).
-- Cambios a estas plantillas: rama + PR, como cualquier otro repo.
+- Cambios a estas plantillas: rama + PR, como cualquier otro repo. Su propio CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) valida `postgres/compose.yaml` y los enlaces internos de los `.md`; pruébalo en local con `python3 .github/scripts/check_links.py`.

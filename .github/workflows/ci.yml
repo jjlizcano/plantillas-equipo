@@ -1,0 +1,33 @@
+# CI propio del repo de plantillas (no es la plantilla para los proyectos: esa está en
+# templates/ci.yml). Valida la plantilla de PostgreSQL y los enlaces internos de los .md.
+
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validar:
+    name: Validar plantillas
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Validar postgres/compose.yaml
+        run: docker compose -f postgres/compose.yaml --env-file postgres/.env.example config --quiet
+
+      - name: Comprobar los enlaces internos de los Markdown
+        run: python3 .github/scripts/check_links.py

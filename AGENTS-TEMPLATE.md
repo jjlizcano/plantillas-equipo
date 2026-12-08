@@ -16,7 +16,10 @@ Cómo usarla en un repo nuevo (o en uno que aún no la tenga):
      (Modo Advisor y bloqueo de .env; ver docs/INSTALACION-CLAUDE-CODE.md).
   6. Crea docs/REQUERIMIENTOS.md a partir de docs/REQUERIMIENTOS-EJEMPLO.md del repo de
      plantillas. En un repo existente, inventaría primero lo ya implementado como [x].
-  7. Borra este comentario.
+  7. Copia templates/ci.yml del repo de plantillas a .github/workflows/ci.yml (CI con uv +
+     pytest; si usas PostgreSQL, descomenta su bloque). Tras el primer PR con el check "Tests"
+     en verde, protege main con el Branch Ruleset de docs/PLAN-INSTALACION-EQUIPO.md (fase 3.1).
+  8. Borra este comentario.
 
 Cuidado: en un repo que ya tiene AGENTS.md, NO ejecutes /init de Codex ni de otro agente
 sin revisar el diff: puede reescribir este archivo y borrar las reglas obligatorias.
@@ -45,6 +48,7 @@ Estas reglas no son sugerencias. Si una tarea parece exigir romper alguna, deten
 
 - **Usa siempre `uv`.** Nunca `pip install`, `python -m pip`, `poetry` ni `conda`, y nunca instales nada en el Python global.
 - **Añade dependencias con `uv add <pkg>`** (dev/tests: `uv add --dev <pkg>`) y quítalas con `uv remove <pkg>`. No edites a mano las listas de dependencias de `pyproject.toml`.
+- **El cliente de los tests es `httpx2`,** no `httpx`: `uv add --dev pytest httpx2`. Con `httpx`, `TestClient` emite un `DeprecationWarning` en cada ejecución.
 - **Ejecuta todo con `uv run <cmd>`.** No actives el `.venv` ni llames a `python` o `pytest` directamente.
 - **`uv.lock` se commitea siempre;** `.venv/` nunca.
 - **No cambies la versión de Python** (`.python-version`) sin que te lo pidan.
@@ -85,9 +89,15 @@ Formato:
 - **Los tests nunca usan la BD ni los servicios reales.** <Indica dónde está su configuración, p. ej. `tests/conftest.py`.>
 - **No borres, saltes (`skip`) ni debilites tests** para que la suite pase.
 
+### Integración continua
+
+- **`.github/workflows/ci.yml` ejecuta `uv sync --locked` y `<COMANDO_TEST>` en cada PR hacia `main`.** El job se llama `Tests` y el ruleset de `main` lo exige: un PR con `Tests` en rojo no se fusiona.
+- **No renombres el job `Tests` ni debilites el workflow** (quitar `--locked`, saltar pasos, borrarlo) para que pase. Si falla, arregla el código o el `uv.lock`, o informa del fallo con su log (`gh pr checks <n>`, `gh run view <id> --log-failed`).
+- **Si el cambio añade una variable de entorno que los tests necesitan,** añádela al `env:` del workflow con un valor de prueba, nunca uno real.
+
 ### Git y flujo de trabajo
 
-- **Nunca hagas commit en `main`.** Cada tarea vive en su propia rama (y, si trabajas en paralelo, en su propio worktree de Orca).
+- **Nunca hagas commit en `main`.** Cada tarea vive en su propia rama (y, si trabajas en paralelo, en su propio worktree de Orca). `main` está protegida por un Branch Ruleset: solo se cambia por PR, con una aprobación y el check `Tests` en verde.
 - **No uses `git stash` a secas.** El stash es compartido entre todos los worktrees del repo. Para apartar trabajo, haz un commit `wip:` en la rama.
 - **Haz commit, push y PR solo cuando te lo pidan. Nunca fusiones un PR:** el merge lo hace una persona tras la revisión.
 - **Mensajes de commit** con prefijo convencional: `feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`.

@@ -7,7 +7,7 @@ Sirve para que Claude Code audite tu máquina, te muestre qué tienes y qué te 
 1. **Instala Claude Code a mano.** Es lo único que no puede instalar él mismo. Detalles en [`INSTALACION-CLAUDE-CODE.md`](INSTALACION-CLAUDE-CODE.md).
    - 🪟 Primero Git (`winget install --id Git.Git -e`) y luego, en PowerShell: `irm https://claude.ai/install.ps1 | iex`.
    - 🐧🍎 `curl -fsSL https://claude.ai/install.sh | bash`.
-2. **Descarga este repositorio de plantillas** en `~/Desarrollo/plantillas/` (clónalo con `git clone`, o descarga el ZIP desde GitHub si aún no tienes `gh`). Basta con que `docs/` y `postgres/` estén ahí.
+2. **Descarga este repositorio de plantillas** en `~/Desarrollo/plantillas/` (clónalo con `git clone`, o descarga el ZIP desde GitHub si aún no tienes `gh`). Basta con que `docs/`, `postgres/` y `templates/` estén ahí.
 3. **Abre una terminal en la carpeta `docs/`** de ese repositorio (donde están el plan y este prompt). Sirven `cmd`, PowerShell o bash. 🪟 Ábrela **sin** permisos de administrador: Claude te pedirá a ti los pasos que requieren admin.
 4. **Ejecuta `claude`,** inicia sesión si te lo pide y pega el prompt de abajo, completo.
 5. **Durante el proceso:**
@@ -23,7 +23,8 @@ Sirve para que Claude Code audite tu máquina, te muestre qué tienes y qué te 
 Actúa como ingeniero DevOps del equipo. Vas a preparar ESTA máquina siguiendo el archivo
 PLAN-INSTALACION-EQUIPO.md que está en el directorio actual. Léelo completo antes de ejecutar nada.
 Para Claude Code y Orca, apóyate también en INSTALACION-CLAUDE-CODE.md e INSTALACION-ORCA.md
-(mismo directorio). La plantilla de PostgreSQL está en ../postgres/. Trabaja en español.
+(mismo directorio). La plantilla de PostgreSQL está en ../postgres/ y la del workflow de CI
+(GitHub Actions) en ../templates/ci.yml. Trabaja en español.
 
 ## Reglas que no puedes romper
 1. Primero auditas, luego preguntas y luego instalas. Las fases A y B son de solo lectura:
@@ -107,6 +108,11 @@ Luego DETENTE y pregúntame si apruebo el plan (todo, una parte o nada).
 Ejecuta la Fase 7 del plan completa en una carpeta desechable dentro de Desarrollo
 (prueba-setup y prueba-front), incluyendo PostgreSQL con la plantilla ../postgres/compose.yaml
 (sección 2.2), usando un .env temporal con credenciales de prueba y un DB_PORT libre.
+En prueba-setup, sigue también la parte de CI de la Fase 7: dependencias dev con
+`uv add --dev pytest httpx2` (httpx2, no httpx), el test de /salud, la copia de
+../templates/ci.yml a .github/workflows/ci.yml, y `uv sync --locked` seguido de
+`uv run pytest -W error::DeprecationWarning`, que deben pasar sin advertencias.
+No crees repositorios en GitHub ni rulesets: la fase 3.1 se aplica a repos reales.
 Para DBeaver y Bruno, que son gráficos, dame los datos exactos de conexión o de petición
 y pregúntame el resultado. Al terminar, limpia solo lo que creaste en esta fase
 (docker compose down -v de ESE proyecto de prueba y las carpetas de prueba).
@@ -118,4 +124,8 @@ Termina con:
 3. Lo que quedó pendiente y requiere acción mía (inicios de sesión, reinicios, pasos con
    admin, configuraciones que no toqué por la regla 3), con el comando exacto para cada uno.
 4. Las copias .bak que creaste y dónde están.
+5. Recordatorio para cada repositorio nuevo: copiar ../templates/ci.yml a
+   .github/workflows/ci.yml desde el primer commit, usar httpx2 en las dependencias dev y,
+   tras el primer PR con el check "Tests" en verde, proteger main con el Branch Ruleset de la
+   fase 3.1 del plan.
 ```

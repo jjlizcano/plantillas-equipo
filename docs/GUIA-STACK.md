@@ -1,6 +1,6 @@
 # Guía del stack
 
-Referencia técnica del stack estándar del equipo: Python con uv, arquitectura de las apps, comandos esenciales y problemas conocidos. Los **flujos de trabajo** (Claude Code solo, y Orca + Claude Code en paralelo) están en el [README](../README.md).
+Referencia técnica del stack estándar del equipo: Python con uv, arquitectura de las apps, comandos esenciales, problemas conocidos e integración continua. Los **flujos de trabajo** (Claude Code solo, y Orca + Claude Code en paralelo) están en el [README](../README.md).
 
 ---
 
@@ -20,7 +20,7 @@ Referencia técnica del stack estándar del equipo: Python con uv, arquitectura 
 ```sh
 uv init --app --no-package mi-proyecto   # app sin src/ ni build-system (ver reglas abajo)
 uv add fastapi sqlalchemy      # dependencia de la app (actualiza pyproject.toml + uv.lock)
-uv add --dev pytest httpx      # dependencia solo de desarrollo/tests
+uv add --dev pytest httpx2     # dependencias de desarrollo/tests (httpx2, no httpx: ver abajo)
 uv sync                        # instala exactamente lo que dice uv.lock
 uv run pytest                  # ejecuta cualquier comando dentro del entorno del proyecto
 uv run uvicorn app.main:app --reload --env-file .env
@@ -31,6 +31,7 @@ uv run uvicorn app.main:app --reload --env-file .env
 - **No edites a mano** las dependencias en `pyproject.toml`. Usa siempre `uv add` o `uv remove`.
 - **Commitea siempre `uv.lock`.** Nunca commitees `.venv/`.
 - **No necesitas activar el entorno.** `uv run <comando>` ya usa el `.venv` correcto.
+- **Tests de FastAPI con `httpx2`, no con `httpx`.** `TestClient` (de `fastapi.testclient` / `starlette.testclient`) usa `httpx2` si está instalado. Si solo encuentra `httpx`, cada ejecución de los tests avisa con un `DeprecationWarning` (`Using httpx with starlette.testclient is deprecated`). En un proyecto que ya tenga `httpx` como dependencia dev: `uv remove --dev httpx && uv add --dev httpx2`. Si la app usa `httpx` en su propio código (llamadas a APIs externas), esa dependencia de la app se queda.
 - **Apps que no se instalan.** Si el proyecto no es una librería instalable (una API o un servicio), no necesita `src/` ni `[build-system]`. Créalo con `uv init --app --no-package`: desde uv 0.12, `uv init` (incluso con `--app`) genera un paquete en `src/`. Si ya lo generó y lo borras, `uv` fallará porque sigue intentando construirlo: quita `[build-system]` y `[project.scripts]` y añade esto a `pyproject.toml`:
 
   ```toml
@@ -109,7 +110,8 @@ compose.yaml
 | **gh** | `gh auth status` | Comprobar la sesión de GitHub |
 | | `gh repo create <org>/<repo> --private` | Crear el repo remoto (privado por defecto) |
 | | `gh pr create --base main` | Abrir un PR |
-| | `gh pr view <n>` / `gh pr checks <n>` | Ver el estado y el CI de un PR |
+| | `gh pr view <n>` / `gh pr checks <n>` | Ver el estado y el CI de un PR (el check `Tests` debe estar en verde) |
+| | `gh run list` / `gh run view <id> --log-failed` | Ver las ejecuciones de GitHub Actions y el log de las que fallaron |
 | | `gh pr merge <n> --merge --delete-branch` | Fusionar y borrar la rama remota |
 | **claude** | `claude` / `claude doctor` | Abrir una sesión / diagnosticar la instalación |
 | | `/init`, `/permissions`, `/status` | Generar `CLAUDE.md`, revisar permisos, ver cuenta y modelo |
@@ -131,3 +133,40 @@ compose.yaml
 - **La consola de Windows muestra `P�rez`** aunque la BD guarde `Pérez` bien. Antes de concluir que hay un bug de codificación, verifica los datos con `ascii(...)` o leyendo directamente la BD.
 - **Popups bloqueados:** el navegador bloquea las pestañas que se abren después de un `fetch`. Si un clic tiene que abrir otra pestaña, ábrela en el mismo clic, antes del `fetch`, y luego asígnale la URL.
 - **Precios, stock y permisos siempre se calculan en el servidor.** Nunca confíes en los totales que envía el navegador.
+
+---
+
+## 6. Integración continua (GitHub Actions)
+
+Todo proyecto nuevo lleva CI **desde el primer commit**. La plantilla es [`templates/ci.yml`](../templates/ci.yml): cada PR hacia `main` (y cada push a `main`) instala las dependencias con uv y ejecuta los tests en GitHub. Si el job `Tests` falla, el PR no se puede fusionar.
+
+**Qué hace la plantilla:**
+
+| Pieza | Para qué |
+|---|---|
+| `actions/checkout@v4` | Descarga el código |
+| `astral-sh/setup-uv@v5` con `enable-cache: true` | Instala uv y reutiliza su caché entre ejecuciones (la clave depende de `uv.lock`) |
+| `uv sync --locked` | Instala exactamente `uv.lock`. **Falla si el lockfile no está al día** con `pyproject.toml`: alguien editó dependencias a mano o no commiteó `uv.lock` |
+| `uv run pytest` | Ejecuta la suite, igual que en local |
+| `permissions: contents: read` | El workflow solo puede leer el repo, no escribir |
+| `concurrency` con `cancel-in-progress` | Un push nuevo a la misma rama cancela la ejecución anterior |
+| `timeout-minutes: 15` | Un test colgado no consume minutos de Actions sin límite |
+
+**Ponerla en marcha en un proyecto:**
+
+1. Copia la plantilla a `.github/workflows/ci.yml` (🪟 `Copy-Item`, 🐧🍎 `cp`):
+
+   ```sh
+   mkdir -p .github/workflows
+   cp <ruta-de-plantillas>/templates/ci.yml .github/workflows/ci.yml
+   ```
+
+2. **Si el proyecto usa PostgreSQL** en lugar de SQLite, descomenta los bloques `services:` y `env:` de la plantilla. GitHub levanta un contenedor `postgres:17` de usar y tirar, con credenciales de prueba, durante el job. Ajusta las variables de `env:` a las que lea tu app (las de `.env.example`).
+3. Commit, push y PR: comprueba que el check **Tests** sale en verde (`gh pr checks <n>`).
+4. **Protege `main`** con un Branch Ruleset que exija ese check. Pasos en la [fase 3.1 del plan de instalación](PLAN-INSTALACION-EQUIPO.md#31-proteger-main-con-un-branch-ruleset).
+
+**Reglas:**
+
+- **No renombres el job `Tests`.** El ruleset exige el check por su nombre: si cambia, los PRs se quedan esperando un check que nunca llega.
+- **Nunca debilites el CI para que pase** (borrar el workflow, quitar `--locked`, saltar tests). Se arregla el código o el lockfile.
+- **Los tests en CI no tienen `.env`.** Lo que necesiten se define en el `env:` del workflow con valores de prueba, o en *Settings → Secrets* si de verdad es secreto. Nunca datos reales en el YAML.

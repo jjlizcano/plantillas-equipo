@@ -2,7 +2,7 @@
 
 **Stack:** Python 3.13 con uv · FastAPI · Node.js LTS · PostgreSQL en Docker · Git + GitHub CLI (`gh`) · DBeaver · Bruno · Claude Code · Orca.
 **Sistemas soportados:** Windows 11 (Home o Pro), Linux (Ubuntu/Debian) y macOS.
-**Cómo usarlo:** ejecuta las fases 0 a 6 en orden. Cada fase termina con su verificación, y la fase 7 es la verificación de punta a punta. Puedes hacerlo a mano o pedírselo a Claude Code con [`PROMPT-SETUP-CLAUDE.md`](PROMPT-SETUP-CLAUDE.md).
+**Cómo usarlo:** ejecuta las fases 0 a 6 en orden (la 3.1, proteger `main`, se repite en cada repositorio nuevo). Cada fase termina con su verificación, y la fase 7 es la verificación de punta a punta. Puedes hacerlo a mano o pedírselo a Claude Code con [`PROMPT-SETUP-CLAUDE.md`](PROMPT-SETUP-CLAUDE.md).
 **Guías modulares:** Claude Code y Orca tienen además su guía propia, más detallada (inicio de sesión, permisos, `/init`, ruta de worktrees): [`INSTALACION-CLAUDE-CODE.md`](INSTALACION-CLAUDE-CODE.md) e [`INSTALACION-ORCA.md`](INSTALACION-ORCA.md). Si usas Codex, OpenCode o GitHub Copilot en lugar de Claude Code: [`OTROS-AGENTES.md`](OTROS-AGENTES.md).
 
 Convenciones:
@@ -97,7 +97,7 @@ Estructura:
 Desarrollo/
 ├── clientes/      un repositorio por cliente o encargo
 ├── productos/     productos propios
-└── plantillas/    este repositorio: guías, AGENTS-TEMPLATE.md, compose.yaml base
+└── plantillas/    este repositorio: guías, AGENTS-TEMPLATE.md, compose.yaml base, templates/ci.yml
 ```
 
 ---
@@ -316,6 +316,56 @@ gh repo list <organización> --limit 5   # ves los repos de la organización de 
 
 **Normas:** los repositorios de la empresa viven en la **organización de GitHub**, no en cuentas personales, y son **privados** por defecto. Los secretos van solo en `.env` local o en *GitHub → Settings → Secrets*.
 
+### 3.1 Proteger `main` con un Branch Ruleset
+
+Se hace **una vez por repositorio**, al crearlo. Requisitos: el repo ya tiene `.github/workflows/ci.yml` (copiado de [`templates/ci.yml`](../templates/ci.yml), ver la [guía del stack §6](GUIA-STACK.md#6-integración-continua-github-actions)) y **el check `Tests` ya se ejecutó al menos una vez** (push de la rama y primer PR). Hasta entonces, GitHub no lo ofrece en la lista de checks. Hace falta ser administrador del repo.
+
+En *GitHub → el repo → Settings → Rules → Rulesets → New ruleset → New branch ruleset*:
+
+| Campo | Valor |
+|---|---|
+| Ruleset name | `main protegida` |
+| Enforcement status | **Active** |
+| Bypass list | Vacía: nadie se salta las reglas |
+| Target branches | *Add target → Include default branch* (`main`) |
+| Restrict deletions | ✅ |
+| Block force pushes | ✅ |
+| Require a pull request before merging | ✅, con *Required approvals* = **1** (la revisión de otra persona) |
+| Require status checks to pass | ✅ → *Add checks* → **`Tests`** (origen: GitHub Actions) |
+
+Alternativa por CLI. Guarda esto como `ruleset.json` (fuera del repo o sin commitearlo):
+
+```json
+{
+  "name": "main protegida",
+  "target": "branch",
+  "enforcement": "active",
+  "conditions": { "ref_name": { "include": ["~DEFAULT_BRANCH"], "exclude": [] } },
+  "rules": [
+    { "type": "deletion" },
+    { "type": "non_fast_forward" },
+    { "type": "pull_request", "parameters": {
+        "required_approving_review_count": 1,
+        "dismiss_stale_reviews_on_push": true,
+        "require_code_owner_review": false,
+        "require_last_push_approval": false,
+        "required_review_thread_resolution": false } },
+    { "type": "required_status_checks", "parameters": {
+        "strict_required_status_checks_policy": false,
+        "required_status_checks": [ { "context": "Tests" } ] } }
+  ]
+}
+```
+
+```sh
+gh api --method POST repos/<organización>/<repo>/rulesets --input ruleset.json
+```
+
+**Verificar:** `gh api repos/<organización>/<repo>/rulesets` lista `main protegida` con `"enforcement": "active"`, y en un PR abierto el botón de merge queda bloqueado hasta que `Tests` pasa y hay una aprobación.
+
+- **Repos privados:** los rulesets en repos privados necesitan un plan de pago de GitHub (Team o Enterprise para organizaciones). Con el plan Free solo funcionan en repos públicos; si la organización está en Free, avisa a quien la administre.
+- **Si renombras el job `Tests`** en el workflow, actualiza el ruleset: si no, los PRs esperan un check que nunca llega.
+
 ---
 
 ## Fase 4 · Herramientas de trabajo
@@ -367,6 +417,7 @@ claude                 # la primera vez pide iniciar sesión con la cuenta de la
 ```
 
 - **Cada repositorio tiene su `AGENTS.md`** (y un `CLAUDE.md` con la línea `@AGENTS.md`), a partir de [`AGENTS-TEMPLATE.md`](../AGENTS-TEMPLATE.md) y `/init`.
+- **Cada repositorio tiene su CI desde el primer commit:** `.github/workflows/ci.yml` copiado de [`templates/ci.yml`](../templates/ci.yml), y `main` protegida con el ruleset de la [fase 3.1](#31-proteger-main-con-un-branch-ruleset).
 - Permisos básicos (bloquear la lectura de `.env`) y `/init`: [`INSTALACION-CLAUDE-CODE.md`](INSTALACION-CLAUDE-CODE.md#4-permisos-básicos).
 - **Mantén Claude Code al día.** El instalador nativo se actualiza solo; `claude doctor` muestra el estado.
 
@@ -398,11 +449,32 @@ def salud():
 
 Arranca el servidor con `uv run uvicorn main:app --port 8000` y, en otra terminal, comprueba que responde: `curl http://127.0.0.1:8000/salud` (🪟 `curl.exe ...`, porque en Windows PowerShell 5.1 `curl` es un alias de `Invoke-WebRequest`) → `{"ok":true}`.
 
+Prueba también lo mismo que hará el CI. Añade las dependencias de test (con `httpx2`, no `httpx`: ver la [guía del stack](GUIA-STACK.md#1-python-con-uv-nunca-con-pip-global)) y copia la plantilla del workflow:
+
+```sh
+uv add --dev pytest httpx2
+mkdir -p .github/workflows                          # 🪟: New-Item -ItemType Directory -Force .github/workflows
+cp ../plantillas/templates/ci.yml .github/workflows/ci.yml   # 🪟: Copy-Item; ajusta la ruta a donde tengas el repo de plantillas
+```
+
+Contenido de `test_salud.py` (en la raíz, junto a `main.py`, para que `from main import app` funcione sin configurar nada):
+
+```python
+from fastapi.testclient import TestClient
+from main import app
+
+def test_salud():
+    assert TestClient(app).get("/salud").json() == {"ok": True}
+```
+
+Ejecuta los dos pasos del workflow: `uv sync --locked` y `uv run pytest -W error::DeprecationWarning`. Debe pasar **sin advertencias**: si aparece la de `starlette.testclient`, falta `httpx2`.
+
 Lista de comprobación:
 
 - [ ] `git --version`, `gh auth status` (con sesión iniciada) y `git config --global user.email` correcto.
 - [ ] `node -p "process.release.lts"` imprime un nombre de LTS. `npm create vite@latest prueba-front -- --template react-ts`, seguido de `npm install` y `npm run dev`, arranca.
 - [ ] `uv run --python 3.13 python -c "print('ok')"` imprime `ok`, y el endpoint `/salud` responde.
+- [ ] `uv sync --locked` y `uv run pytest -W error::DeprecationWarning` pasan en `prueba-setup`, y `.github/workflows/ci.yml` está copiado de la plantilla.
 - [ ] `docker run --rm hello-world` funciona y `docker compose up -d` (plantilla 2.2) deja `db` en estado *healthy*.
 - [ ] DBeaver se conecta a `localhost:<DB_PORT>` con los datos del `.env`.
 - [ ] Bruno hace `GET http://127.0.0.1:8000/salud` y recibe 200.
