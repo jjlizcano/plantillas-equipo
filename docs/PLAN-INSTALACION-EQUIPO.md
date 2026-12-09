@@ -97,7 +97,7 @@ Estructura:
 Desarrollo/
 ├── clientes/      un repositorio por cliente o encargo
 ├── productos/     productos propios
-└── plantillas/    este repositorio: guías, AGENTS-TEMPLATE.md, compose.yaml base, templates/ci.yml
+└── plantillas/    este repositorio: guías, AGENTS-TEMPLATE.md, compose.yaml base, templates/, scripts/
 ```
 
 ---
@@ -315,6 +315,23 @@ gh repo list <organización> --limit 5   # ves los repos de la organización de 
 ```
 
 **Normas:** los repositorios de la empresa viven en la **organización de GitHub**, no en cuentas personales, y son **privados** por defecto. Los secretos van solo en `.env` local o en *GitHub → Settings → Secrets*.
+
+### Crear un repositorio nuevo desde la plantilla
+
+Quien administre el repo de plantillas activa **una sola vez** *Settings → General → Template repository*. Después, para cada proyecto:
+
+1. En GitHub, en el repo de plantillas: **Use this template → Create a new repository**, con la organización como propietaria y visibilidad **Private**.
+2. Clona el repo nuevo, crea una rama y ejecuta el script de inicialización:
+
+   ```sh
+   git switch -c chore/init-proyecto
+   ./scripts/init-proyecto.sh          # 🐧🍎
+   .\scripts\init-proyecto.ps1          # 🪟
+   ```
+
+3. Completa `AGENTS.md` y revisa los cambios antes del commit: `git add -A`, `git status` y `git diff --staged`.
+
+Con un solo comando el repo queda con `.claude/`, `AGENTS.md`, `CLAUDE.md`, `.github/workflows/ci.yml` y `.gitignore`, sin las guías ni los ejemplos. Detalle y pasos siguientes: [README → Crear un proyecto nuevo](../README.md#crear-un-proyecto-nuevo).
 
 ### 3.1 Proteger `main` con un Branch Ruleset
 
