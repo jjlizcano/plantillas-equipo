@@ -14,7 +14,7 @@ Guía directa para dejar Claude Code listo en tu máquina: instalar, iniciar ses
 | 🐧 Linux (Ubuntu/Debian) | `curl` y `git`: `sudo apt update && sudo apt install -y curl git` |
 | 🍎 macOS | Herramientas de línea de comandos: `xcode-select --install` |
 
-Además, una **cuenta de Claude de la empresa** (plan Pro/Max/Team/Enterprise) o una clave de la Anthropic Console asignada por el equipo.
+Además, una **cuenta de Claude autorizada para el proyecto**, de la empresa o personal (plan Pro/Max/Team/Enterprise), o una clave de la Anthropic Console. **Si la cuenta es personal, es obligatorio** desactivar antes el uso de tus conversaciones y tu código para entrenar modelos (*opt-out*) en la configuración de privacidad de Anthropic.
 
 ## 2. Instalar
 
@@ -48,7 +48,7 @@ cd <carpeta de un repositorio>
 claude
 ```
 
-La primera vez abre el navegador para iniciar sesión. Elige la **cuenta de la empresa**, no una personal. Dentro de la sesión:
+La primera vez abre el navegador para iniciar sesión. Elige la **cuenta autorizada para el proyecto**, de la empresa o personal. Dentro de la sesión:
 
 - `/login` cambia de cuenta y `/logout` cierra la sesión.
 - `/status` muestra con qué cuenta y modelo estás trabajando.
@@ -186,7 +186,8 @@ Durante la sesión:
 ## 7. Comprobación final
 
 - [ ] `claude --version` responde y `claude doctor` no muestra errores.
-- [ ] `/status` muestra la cuenta de la empresa.
+- [ ] `/status` muestra la cuenta autorizada para el proyecto.
+- [ ] Si la cuenta es personal, el uso de datos para entrenamiento está desactivado.
 - [ ] El repo tiene `AGENTS.md` (y `CLAUDE.md` con `@AGENTS.md`) basado en la plantilla.
 - [ ] `.claude/settings.json` bloquea `Read(./.env)`.
 - [ ] `/model` muestra Sonnet y `/advisor` muestra Opus (Modo Advisor).

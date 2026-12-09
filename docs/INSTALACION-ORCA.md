@@ -77,7 +77,7 @@ Desarrollo/
 ## 5. Elegir el agente
 
 1. Abre **⚙️ (engranaje, abajo a la izquierda) → Configuración / Settings** y elige tu agente por defecto para los worktrees nuevos (Claude Code, Codex u otro de la lista).
-2. Si Orca te pide la cuenta del agente, usa la **misma cuenta de la empresa** con la que iniciaste sesión en tu agente.
+2. Si Orca te pide la cuenta del agente, usa la **misma cuenta** con la que iniciaste sesión en tu agente.
 3. Prueba que funciona creando un worktree desechable con el agente ya lanzado:
 
    ```sh

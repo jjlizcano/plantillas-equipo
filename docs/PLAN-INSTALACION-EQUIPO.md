@@ -430,9 +430,10 @@ orca worktree list
 
 ```sh
 cd <carpeta de un repo>
-claude                 # la primera vez pide iniciar sesión con la cuenta de la empresa
+claude                 # la primera vez pide iniciar sesión con la cuenta autorizada para el proyecto
 ```
 
+- **Si la cuenta es personal, es obligatorio** desactivar antes el uso de tus conversaciones y tu código para entrenar modelos (*opt-out*) en la configuración de privacidad de Anthropic.
 - **Cada repositorio tiene su `AGENTS.md`** (y un `CLAUDE.md` con la línea `@AGENTS.md`), a partir de [`AGENTS-TEMPLATE.md`](../AGENTS-TEMPLATE.md) y `/init`.
 - **Cada repositorio tiene su CI desde el primer commit:** `.github/workflows/ci.yml` copiado de [`templates/ci.yml`](../templates/ci.yml), y `main` protegida con el ruleset de la [fase 3.1](#31-proteger-main-con-un-branch-ruleset).
 - Permisos básicos (bloquear la lectura de `.env`) y `/init`: [`INSTALACION-CLAUDE-CODE.md`](INSTALACION-CLAUDE-CODE.md#4-permisos-básicos).

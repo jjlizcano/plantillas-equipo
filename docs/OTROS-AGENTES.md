@@ -46,7 +46,7 @@ Documentación: <https://developers.openai.com/codex/cli>
 
 - 🪟 **Windows nativo:** Codex funciona en Windows sin WSL, con su propio sandbox. Usa el método de instalación para Windows de la documentación oficial.
 
-**Iniciar sesión:** ejecuta `codex` dentro del repo y elige *Sign in with ChatGPT* con la cuenta de la empresa.
+**Iniciar sesión:** ejecuta `codex` dentro del repo y elige *Sign in with ChatGPT* con la cuenta autorizada para el proyecto, de la empresa o personal. **Si la cuenta es personal, es obligatorio** desactivar antes el uso de tus conversaciones y tu código para entrenar modelos (*opt-out*) en la configuración de privacidad de OpenAI.
 
 **Instrucciones:** lee `AGENTS.md` desde la raíz del repo hasta la carpeta actual, más un `~/.codex/AGENTS.md` global. **No lee `CLAUDE.md`**, así que en los repos de la empresa las reglas tienen que estar en `AGENTS.md` (como indica la plantilla).
 
@@ -75,7 +75,7 @@ npm install -g @opencode/cli                       # cualquier sistema con Node.
 
 🪟 OpenCode no se distribuye por gestores de paquetes de Windows: descarga el `.zip` (x64 o ARM64) desde su documentación, o usa `npm`.
 
-**Iniciar sesión:** abre `opencode` y usa `/connect` para conectar el proveedor de modelos de la empresa.
+**Iniciar sesión:** abre `opencode` y usa `/connect` para conectar el proveedor de modelos autorizado para el proyecto, con una cuenta de la empresa o personal. **Si la cuenta es personal, es obligatorio** desactivar antes el uso de tus conversaciones y tu código para entrenar modelos (*opt-out*) en la configuración de privacidad de ese proveedor.
 
 **Instrucciones:** lee `AGENTS.md` del repo y un `~/.config/opencode/AGENTS.md` global. Si una carpeta no tiene `AGENTS.md`, usa `CLAUDE.md`.
 
@@ -110,7 +110,7 @@ brew install --cask copilot-cli            # 🍎 / 🐧
 npm install -g @github/copilot             # cualquier sistema (Node.js 22 o superior)
 ```
 
-**Iniciar sesión:** ejecuta `copilot` y escribe `/login`. Necesitas una licencia de Copilot asignada por la organización.
+**Iniciar sesión:** ejecuta `copilot` y escribe `/login`. Necesitas una licencia de Copilot, asignada por la organización o personal si está autorizada para el proyecto. **Si la cuenta es personal, es obligatorio** desactivar antes el uso de tus conversaciones y tu código para entrenar modelos (*opt-out*) en la configuración de privacidad de GitHub.
 
 **Instrucciones:** lee `AGENTS.md`, `CLAUDE.md` y `.github/copilot-instructions.md`, y **combina todos los que encuentre**. Con la plantilla de la empresa, `CLAUDE.md` contiene `@AGENTS.md`, y Copilot también resuelve esa referencia, así que **recibe las reglas de `AGENTS.md` dos veces**. No hay conflicto funcional (son las mismas reglas), pero:
 
@@ -147,7 +147,8 @@ Copilot Chat en modo agente también lee `AGENTS.md`. Abre la carpeta del worktr
 
 ## 6. Comprobación final
 
-- [ ] El agente abre dentro del repo con la cuenta de la empresa.
+- [ ] El agente abre dentro del repo con la cuenta autorizada para el proyecto.
+- [ ] Si la cuenta es personal, el uso de datos para entrenamiento está desactivado.
 - [ ] Al preguntarle "¿qué reglas obligatorias tiene este repo?", cita las de `AGENTS.md`.
 - [ ] La lectura de `.env` está denegada (Claude Code, Codex, OpenCode). Con Copilot CLI: la escritura está denegada y el `.env` solo tiene valores de desarrollo local.
 - [ ] En Orca, un worktree de prueba arranca con tu agente y se elimina sin errores.
