@@ -5,14 +5,18 @@ set -euo pipefail
 
 # Todo va dentro de main(): el script se borra a sí mismo y bash lee los archivos por partes.
 main() {
-    local force=0 origin ruta
+    local force=0 origin ruta inicio raiz
     case "${1:-}" in
         "") ;;
         --force) force=1 ;;
         *) echo "Uso: $0 [--force]" >&2; exit 2 ;;
     esac
 
+    # Se guarda antes de cambiar a la raíz: hace falta para saber desde dónde se lanzó.
+    inicio="$(pwd -P)"
     cd "$(dirname "$0")/.."
+    raiz="$(pwd -P)"
+    local sobrantes=(docs proyectos postgres templates scripts AGENTS-TEMPLATE.md README.md)
 
     for ruta in AGENTS-TEMPLATE.md templates/ci.yml templates/.gitignore; do
         if [ ! -f "$ruta" ]; then
@@ -21,9 +25,21 @@ main() {
         fi
     done
 
+    # No borrar la carpeta en la que está la terminal (en minúsculas: Windows y macOS no distinguen).
+    local aqui carpeta
+    aqui="$(printf '%s/' "$inicio" | tr '[:upper:]' '[:lower:]')"
+    for ruta in "${sobrantes[@]}"; do
+        carpeta="$(printf '%s/%s/' "$raiz" "$ruta" | tr '[:upper:]' '[:lower:]')"
+        if [[ "$aqui" == "$carpeta"* ]]; then
+            echo "Error: estás dentro de '$ruta/', que se va a borrar. No se ha cambiado nada." >&2
+            echo "Sal a la raíz del proyecto (cd ..) y vuelve a ejecutar: ./scripts/init-proyecto.sh" >&2
+            exit 1
+        fi
+    done
+
     # Protección: no vaciar por error el propio repositorio de plantillas.
     origin="$(git config --get remote.origin.url 2>/dev/null || true)"
-    if [ "$force" -eq 0 ] && [[ "$origin" =~ [/:]plantillas-equipo(\.git)?/?$ ]]; then
+    if [ "$force" -eq 0 ] && [[ "$(printf '%s' "$origin" | tr '[:upper:]' '[:lower:]')" =~ [/:]plantillas-equipo(\.git)?/?$ ]]; then
         echo "Error: 'origin' apunta al repositorio de plantillas ($origin). No se ha cambiado nada." >&2
         echo "Crea tu proyecto con 'Use this template', o quita ese remoto (git remote remove origin)." >&2
         echo "Para continuar de todos modos: $0 --force" >&2
@@ -36,7 +52,6 @@ main() {
     cp templates/.gitignore .gitignore
     [ -f CLAUDE.md ] || printf '@AGENTS.md\n' > CLAUDE.md
 
-    local sobrantes=(docs proyectos postgres templates scripts AGENTS-TEMPLATE.md README.md)
     if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
         git rm -rfq --ignore-unmatch -- "${sobrantes[@]}"
         git -c core.safecrlf=false add -- .gitignore AGENTS.md CLAUDE.md .github/workflows/ci.yml

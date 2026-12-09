@@ -4,12 +4,28 @@
 param([switch]$Force)
 
 $ErrorActionPreference = 'Stop'
+# Se guarda antes de cambiar a la raíz: hace falta para saber desde dónde se lanzó.
+$inicio = (Get-Location).ProviderPath
 $raiz = Split-Path -Parent $PSScriptRoot
+$sobrantes = 'docs', 'proyectos', 'postgres', 'templates', 'scripts', 'AGENTS-TEMPLATE.md', 'README.md'
 Set-Location -LiteralPath $raiz
 
 foreach ($ruta in 'AGENTS-TEMPLATE.md', 'templates/ci.yml', 'templates/.gitignore') {
     if (-not (Test-Path -LiteralPath $ruta -PathType Leaf)) {
         Write-Host "Error: falta $ruta. ¿El proyecto ya está inicializado? No se ha cambiado nada." -ForegroundColor Red
+        exit 1
+    }
+}
+
+# No borrar la carpeta en la que está la terminal.
+$separador = [IO.Path]::DirectorySeparatorChar
+$aqui = $inicio.TrimEnd($separador) + $separador
+foreach ($ruta in $sobrantes) {
+    $carpeta = (Join-Path $raiz $ruta) + $separador
+    if ($aqui.StartsWith($carpeta, [StringComparison]::OrdinalIgnoreCase)) {
+        Set-Location -LiteralPath $inicio
+        Write-Host "Error: estás dentro de '$ruta', que se va a borrar. No se ha cambiado nada." -ForegroundColor Red
+        Write-Host "Sal a la raíz del proyecto (cd ..) y vuelve a ejecutar: .\scripts\init-proyecto.ps1"
         exit 1
     }
 }
@@ -35,7 +51,6 @@ Copy-Item -LiteralPath 'templates/ci.yml' -Destination '.github/workflows/ci.yml
 Copy-Item -LiteralPath 'templates/.gitignore' -Destination '.gitignore' -Force
 if (-not (Test-Path -LiteralPath 'CLAUDE.md')) { Set-Content -LiteralPath 'CLAUDE.md' -Value '@AGENTS.md' -Encoding Ascii }
 
-$sobrantes = 'docs', 'proyectos', 'postgres', 'templates', 'scripts', 'AGENTS-TEMPLATE.md', 'README.md'
 if ($hayRepo) {
     git rm -rfq --ignore-unmatch -- $sobrantes
     if ($LASTEXITCODE -ne 0) { Write-Host 'Error: git rm ha fallado.' -ForegroundColor Red; exit 1 }
