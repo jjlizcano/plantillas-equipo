@@ -42,7 +42,10 @@ if ($hayRepo) {
 }
 # Lo que no estuviera rastreado por Git (o todo, si no hay repositorio).
 foreach ($ruta in $sobrantes) {
-    if (Test-Path -LiteralPath $ruta) { Remove-Item -LiteralPath $ruta -Recurse -Force }
+    if (-not (Test-Path -LiteralPath $ruta)) { continue }
+    # Windows no deja borrar una carpeta en la que haya una terminal abierta.
+    try { Remove-Item -LiteralPath $ruta -Recurse -Force }
+    catch { Write-Warning "No se pudo borrar '$ruta' (¿hay una terminal o un programa usándola?). Bórrala a mano." }
 }
 
 Write-Host @'
