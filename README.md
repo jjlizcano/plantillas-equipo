@@ -21,16 +21,44 @@ Los flujos sirven con cualquier agente: **Claude Code** (el que usamos en los ej
 | [`docs/GUIA-STACK.md`](docs/GUIA-STACK.md) | Referencia técnica: Python con uv, arquitectura (monolito o frontend separado), comandos esenciales y problemas conocidos |
 | [`postgres/`](postgres/) | `compose.yaml` y `.env.example` base de PostgreSQL para copiar en cada proyecto |
 | [`templates/ci.yml`](templates/ci.yml) | Workflow de GitHub Actions (uv + pytest, PostgreSQL opcional) para copiar en `.github/workflows/ci.yml` de cada proyecto. Ver la [guía del stack §6](docs/GUIA-STACK.md#6-integración-continua-github-actions) |
+| [`templates/.gitignore`](templates/.gitignore) | `.gitignore` para proyectos Python / FastAPI / uv |
+| [`scripts/`](scripts/) | `init-proyecto.ps1` / `init-proyecto.sh`: dejan limpio un repo recién creado desde esta plantilla. Ver [Crear un proyecto nuevo](#crear-un-proyecto-nuevo) |
 | [`proyectos/`](proyectos/) | Casos prácticos y notas históricas de proyectos concretos (p. ej. [`TiendaAcuarios`](proyectos/TiendaAcuarios/README.md)) |
 
 ## Primeros pasos para un miembro nuevo
 
 1. **Prepara tu máquina** con el [plan de instalación](docs/PLAN-INSTALACION-EQUIPO.md), a mano o con el [prompt de setup](docs/PROMPT-SETUP-CLAUDE.md). Si solo te faltan las herramientas de IA: tu agente ([Claude Code](docs/INSTALACION-CLAUDE-CODE.md), o [Codex, OpenCode o Copilot](docs/OTROS-AGENTES.md)) y [Orca](docs/INSTALACION-ORCA.md).
 2. **Lee este README completo** y la [guía del stack](docs/GUIA-STACK.md) antes de tocar cualquier repositorio.
-3. **En cada repositorio nuevo,** crea su `AGENTS.md` (y un `CLAUDE.md` con la línea `@AGENTS.md`) a partir de [`AGENTS-TEMPLATE.md`](AGENTS-TEMPLATE.md), y su `docs/REQUERIMIENTOS.md` a partir de [`docs/REQUERIMIENTOS-EJEMPLO.md`](docs/REQUERIMIENTOS-EJEMPLO.md). Si usas Claude Code, copia también [`.claude/settings.json`](.claude/settings.json) (Modo Advisor y bloqueo de `.env`).
-4. **Desde el primer commit,** copia [`templates/ci.yml`](templates/ci.yml) a `.github/workflows/ci.yml` y, tras el primer PR con el check `Tests` en verde, protege `main` con el [Branch Ruleset](docs/PLAN-INSTALACION-EQUIPO.md#31-proteger-main-con-un-branch-ruleset).
+3. **En cada repositorio nuevo,** [créalo desde esta plantilla](#crear-un-proyecto-nuevo).
+4. Tras el primer PR con el check `Tests` en verde, protege `main` con el [Branch Ruleset](docs/PLAN-INSTALACION-EQUIPO.md#31-proteger-main-con-un-branch-ruleset).
 
 > **Autoría:** en commits, PRs, `pyproject.toml`, `package.json`, `README.md` y encabezados de archivo solo figuran personas. Ningún agente se añade como autor ni con `Co-Authored-By`; si tu herramienta lo hace por defecto, desactívalo. Ver la sección "Autoría" de [`AGENTS-TEMPLATE.md`](AGENTS-TEMPLATE.md).
+
+## Crear un proyecto nuevo
+
+1. **Una sola vez en este repo:** activa *Settings → General → Template repository* (hace falta ser administrador).
+2. En GitHub, pulsa **Use this template → Create a new repository** y clona el repo nuevo.
+3. Dentro del clon, crea una rama y ejecuta el script de tu sistema:
+
+   ```sh
+   git switch -c chore/init-proyecto
+   ./scripts/init-proyecto.sh          # Linux / macOS
+   .\scripts\init-proyecto.ps1          # Windows (PowerShell)
+   ```
+
+   Si Windows bloquea el script: `powershell -ExecutionPolicy Bypass -File scripts\init-proyecto.ps1`.
+
+4. **Revisa el resultado** (`git status`, `git diff HEAD`) antes de commitear.
+
+El script crea `AGENTS.md`, `CLAUDE.md` (`@AGENTS.md`) y `.github/workflows/ci.yml`, reemplaza el `.gitignore` por [`templates/.gitignore`](templates/.gitignore) y conserva `.claude/`. **Borra** `docs/`, `proyectos/`, `postgres/`, `templates/`, `scripts/`, `AGENTS-TEMPLATE.md` y `README.md`. Si `AGENTS.md` o `CLAUDE.md` ya existen, no los toca. No lo ejecutes en un proyecto con documentación propia en esas rutas.
+
+Después:
+
+- Completa los placeholders de `AGENTS.md` y crea `docs/REQUERIMIENTOS.md` a partir de [`docs/REQUERIMIENTOS-EJEMPLO.md`](docs/REQUERIMIENTOS-EJEMPLO.md) (consúltalo en este repo: el proyecto nuevo ya no lo tiene).
+- Si usa PostgreSQL, copia [`postgres/`](postgres/) desde este repo.
+- Antes del primer PR, inicializa el proyecto con uv, añade `pytest` y `httpx2` y al menos un test: sin eso, el check `Tests` sale en rojo.
+
+En un **repositorio que ya existe**, no uses el script: copia a mano `AGENTS-TEMPLATE.md` (como `AGENTS.md`), `.claude/settings.json`, `templates/ci.yml` y las líneas de `templates/.gitignore` que falten.
 
 ## ¿Qué flujo uso?
 

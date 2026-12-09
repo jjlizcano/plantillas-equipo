@@ -316,6 +316,23 @@ gh repo list <organización> --limit 5   # ves los repos de la organización de 
 
 **Normas:** los repositorios de la empresa viven en la **organización de GitHub**, no en cuentas personales, y son **privados** por defecto. Los secretos van solo en `.env` local o en *GitHub → Settings → Secrets*.
 
+### Crear un repositorio nuevo desde la plantilla
+
+Quien administre el repo de plantillas activa **una sola vez** *Settings → General → Template repository*. Después, para cada proyecto:
+
+1. En GitHub, en el repo de plantillas: **Use this template → Create a new repository**, con la organización como propietaria y visibilidad **Private**.
+2. Clona el repo nuevo, crea una rama y ejecuta el script de inicialización:
+
+   ```sh
+   git switch -c chore/init-proyecto
+   ./scripts/init-proyecto.sh          # 🐧🍎
+   .\scripts\init-proyecto.ps1          # 🪟
+   ```
+
+3. Revisa los cambios (`git status`, `git diff HEAD`) antes del commit.
+
+Con un solo comando el repo queda con `.claude/`, `AGENTS.md`, `CLAUDE.md`, `.github/workflows/ci.yml` y `.gitignore`, sin las guías ni los ejemplos. Detalle y pasos siguientes: [README → Crear un proyecto nuevo](../README.md#crear-un-proyecto-nuevo).
+
 ### 3.1 Proteger `main` con un Branch Ruleset
 
 Se hace **una vez por repositorio**, al crearlo. Requisitos: el repo ya tiene `.github/workflows/ci.yml` (copiado de [`templates/ci.yml`](../templates/ci.yml), ver la [guía del stack §6](GUIA-STACK.md#6-integración-continua-github-actions)) y **el check `Tests` ya se ejecutó al menos una vez** (push de la rama y primer PR). Hasta entonces, GitHub no lo ofrece en la lista de checks. Hace falta ser administrador del repo.

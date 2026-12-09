@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Convierte un repositorio recién creado desde plantillas-equipo en un proyecto limpio.
+# Uso: ./scripts/init-proyecto.sh [--force]
+set -euo pipefail
+
+# Todo va dentro de main(): el script se borra a sí mismo y bash lee los archivos por partes.
+main() {
+    local force=0 origin ruta
+    case "${1:-}" in
+        "") ;;
+        --force) force=1 ;;
+        *) echo "Uso: $0 [--force]" >&2; exit 2 ;;
+    esac
+
+    cd "$(dirname "$0")/.."
+
+    for ruta in AGENTS-TEMPLATE.md templates/ci.yml templates/.gitignore; do
+        if [ ! -f "$ruta" ]; then
+            echo "Error: falta $ruta. ¿El proyecto ya está inicializado? No se ha cambiado nada." >&2
+            exit 1
+        fi
+    done
+
+    # Protección: no vaciar por error el propio repositorio de plantillas.
+    origin="$(git config --get remote.origin.url 2>/dev/null || true)"
+    if [ "$force" -eq 0 ] && [[ "$origin" =~ [/:]plantillas-equipo(\.git)?/?$ ]]; then
+        echo "Error: 'origin' apunta al repositorio de plantillas ($origin). No se ha cambiado nada." >&2
+        echo "Crea tu proyecto con 'Use this template', o quita ese remoto (git remote remove origin)." >&2
+        echo "Para continuar de todos modos: $0 --force" >&2
+        exit 1
+    fi
+
+    [ -f AGENTS.md ] || cp AGENTS-TEMPLATE.md AGENTS.md
+    mkdir -p .github/workflows
+    cp templates/ci.yml .github/workflows/ci.yml
+    cp templates/.gitignore .gitignore
+    [ -f CLAUDE.md ] || printf '@AGENTS.md\n' > CLAUDE.md
+
+    local sobrantes=(docs proyectos postgres templates scripts AGENTS-TEMPLATE.md README.md)
+    if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+        git rm -rfq --ignore-unmatch -- "${sobrantes[@]}"
+    fi
+    # Lo que no estuviera rastreado por Git (o todo, si no hay repositorio).
+    rm -rf -- "${sobrantes[@]}"
+
+    cat <<'RESUMEN'
+
+Proyecto inicializado. Se conservan:
+  .claude/                   configuración de Claude Code del equipo
+  AGENTS.md                  reglas para los agentes
+  CLAUDE.md                  apunta a AGENTS.md
+  .github/workflows/ci.yml   CI con uv + pytest
+  .gitignore                 para Python / FastAPI / uv
+
+Antes del commit inicial:
+  1. Completa los <placeholders> de AGENTS.md y borra su comentario inicial.
+  2. Crea docs/REQUERIMIENTOS.md (formato en AGENTS.md).
+  3. Revisa los cambios: git status  y  git diff HEAD
+RESUMEN
+}
+
+main "$@"; exit
