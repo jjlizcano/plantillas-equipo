@@ -39,6 +39,8 @@ $sobrantes = 'docs', 'proyectos', 'postgres', 'templates', 'scripts', 'AGENTS-TE
 if ($hayRepo) {
     git rm -rfq --ignore-unmatch -- $sobrantes
     if ($LASTEXITCODE -ne 0) { Write-Host 'Error: git rm ha fallado.' -ForegroundColor Red; exit 1 }
+    git -c core.safecrlf=false add -- .gitignore AGENTS.md CLAUDE.md .github/workflows/ci.yml
+    if ($LASTEXITCODE -ne 0) { Write-Host 'Error: git add ha fallado.' -ForegroundColor Red; exit 1 }
 }
 # Lo que no estuviera rastreado por Git (o todo, si no hay repositorio).
 foreach ($ruta in $sobrantes) {
@@ -60,5 +62,5 @@ Proyecto inicializado. Se conservan:
 Antes del commit inicial:
   1. Completa los <placeholders> de AGENTS.md y borra su comentario inicial.
   2. Crea docs/REQUERIMIENTOS.md (formato en AGENTS.md).
-  3. Revisa los cambios: git status  y  git diff HEAD
+  3. Prepara y revisa los cambios: git add -A, git status  y  git diff --staged
 '@

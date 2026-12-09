@@ -97,7 +97,7 @@ Estructura:
 Desarrollo/
 ├── clientes/      un repositorio por cliente o encargo
 ├── productos/     productos propios
-└── plantillas/    este repositorio: guías, AGENTS-TEMPLATE.md, compose.yaml base, templates/ci.yml
+└── plantillas/    este repositorio: guías, AGENTS-TEMPLATE.md, compose.yaml base, templates/, scripts/
 ```
 
 ---
@@ -329,7 +329,7 @@ Quien administre el repo de plantillas activa **una sola vez** *Settings → Gen
    .\scripts\init-proyecto.ps1          # 🪟
    ```
 
-3. Revisa los cambios (`git status`, `git diff HEAD`) antes del commit.
+3. Completa `AGENTS.md` y revisa los cambios antes del commit: `git add -A`, `git status` y `git diff --staged`.
 
 Con un solo comando el repo queda con `.claude/`, `AGENTS.md`, `CLAUDE.md`, `.github/workflows/ci.yml` y `.gitignore`, sin las guías ni los ejemplos. Detalle y pasos siguientes: [README → Crear un proyecto nuevo](../README.md#crear-un-proyecto-nuevo).
 

@@ -39,6 +39,7 @@ main() {
     local sobrantes=(docs proyectos postgres templates scripts AGENTS-TEMPLATE.md README.md)
     if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
         git rm -rfq --ignore-unmatch -- "${sobrantes[@]}"
+        git -c core.safecrlf=false add -- .gitignore AGENTS.md CLAUDE.md .github/workflows/ci.yml
     fi
     # Lo que no estuviera rastreado por Git (o todo, si no hay repositorio).
     rm -rf -- "${sobrantes[@]}"
@@ -55,7 +56,7 @@ Proyecto inicializado. Se conservan:
 Antes del commit inicial:
   1. Completa los <placeholders> de AGENTS.md y borra su comentario inicial.
   2. Crea docs/REQUERIMIENTOS.md (formato en AGENTS.md).
-  3. Revisa los cambios: git status  y  git diff HEAD
+  3. Prepara y revisa los cambios: git add -A, git status  y  git diff --staged
 RESUMEN
 }
 

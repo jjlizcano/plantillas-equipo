@@ -48,7 +48,7 @@ Los flujos sirven con cualquier agente: **Claude Code** (el que usamos en los ej
 
    Si Windows bloquea el script: `powershell -ExecutionPolicy Bypass -File scripts\init-proyecto.ps1`.
 
-4. **Revisa el resultado** (`git status`, `git diff HEAD`) antes de commitear.
+4. Completa `AGENTS.md` y **revisa el resultado** antes de commitear: `git add -A`, `git status` y `git diff --staged`.
 
 El script crea `AGENTS.md`, `CLAUDE.md` (`@AGENTS.md`) y `.github/workflows/ci.yml`, reemplaza el `.gitignore` por [`templates/.gitignore`](templates/.gitignore) y conserva `.claude/`. **Borra** `docs/`, `proyectos/`, `postgres/`, `templates/`, `scripts/`, `AGENTS-TEMPLATE.md` y `README.md`. Si `AGENTS.md` o `CLAUDE.md` ya existen, no los toca. No lo ejecutes en un proyecto con documentación propia en esas rutas.
 
