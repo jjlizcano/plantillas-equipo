@@ -9,6 +9,11 @@ Cómo usarla:
 
 Reglas (resumen de AGENTS-TEMPLATE.md, sección "Requerimientos"):
   - Todo requerimiento nuevo se registra como [ ] con criterios verificables ANTES de escribir código.
+  - Un ajuste a algo que ya existe no es un RF nuevo: se añaden o corrigen criterios en su RF,
+    tachando lo reemplazado. Si el RF estaba en [x], su encabezado baja temporalmente a [ ] y el
+    criterio nuevo o corregido lleva (pendiente). Al verificarlo con su test y la suite en verde,
+    se quita (pendiente); el RF vuelve a [x] cuando no quede ninguno.
+  - Un error o una errata no cambian el requerimiento.
   - Se marca [x] solo cuando todos sus criterios tienen test o verificación y la suite está en verde,
     en el mismo PR que lo implementa.
   - No se borran: los descartados se tachan con el motivo.
@@ -27,12 +32,13 @@ Un criterio de aceptación (CA) es **verificable** si se puede comprobar con un 
   - CA1: `GET /api/productos` devuelve 200 con la lista ordenada por categoría y nombre. *(test: `test_listar_productos`)*
   - CA2: `GET /api/productos?categoria=X` devuelve solo productos de la categoría X.
 
-- [x] **RF-2 · Crear producto (admin)**
-  - CA1: `POST /api/productos` con datos válidos y token de admin → 201 con el producto creado.
-  - CA2: un nombre ya existente → 409.
-  - CA3: precio ≤ 0 o stock < 0 → 422.
-
 ## Pendientes
+
+- [ ] **RF-2 · Crear producto (admin)** — estaba en `[x]`; reabierto por un ajuste.
+  - CA1: `POST /api/productos` con datos válidos y token de admin → 201 con el producto creado.
+  - CA2: ~~un nombre ya existente → 409.~~ un nombre ya existente, sin distinguir mayúsculas, → 409. *(pendiente)*
+  - CA3: precio ≤ 0 o stock < 0 → 422.
+  - CA4: un nombre vacío → 422. *(pendiente)*
 
 - [ ] **RF-3 · Eliminar producto (admin)**
   - CA1: `DELETE /api/productos/{id}` sin token válido → 401.

@@ -96,6 +96,8 @@ git switch -c feat/<nombre-corto>       # o fix/..., docs/..., chore/...
 
 Antes de escribir código, la funcionalidad tiene que estar en `docs/REQUERIMIENTOS.md` como `[ ]`, con su ID (`RF-<n>`) y criterios de aceptación verificables. Si no está, pide al agente que proponga el texto y apruébalo antes de que implemente. Al terminar, el mismo PR la marca `[x]`. Formato: [`docs/REQUERIMIENTOS-EJEMPLO.md`](docs/REQUERIMIENTOS-EJEMPLO.md).
 
+No todo cambio es un RF nuevo. Un **ajuste** a algo que ya existe se anota en su RF, añadiendo o corrigiendo criterios; un **error** (no se cumple lo que el RF ya dice) se arregla con un test, sin cambiar el requerimiento. La regla completa está en la sección "Requerimientos" de [`AGENTS-TEMPLATE.md`](AGENTS-TEMPLATE.md).
+
 ### 1.4 Implementa con el agente
 
 Abre tu agente dentro del repo:
