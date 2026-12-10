@@ -9,6 +9,10 @@ Cómo usarla:
 
 Reglas (resumen de AGENTS-TEMPLATE.md, sección "Requerimientos"):
   - Todo requerimiento nuevo se registra como [ ] con criterios verificables ANTES de escribir código.
+  - Un ajuste a algo que ya existe no es un RF nuevo: se añaden o corrigen criterios en su RF,
+    tachando lo reemplazado. En un RF ya marcado [x], el criterio nuevo lleva (pendiente) hasta
+    verificarlo.
+  - Un error o una errata no cambian el requerimiento.
   - Se marca [x] solo cuando todos sus criterios tienen test o verificación y la suite está en verde,
     en el mismo PR que lo implementa.
   - No se borran: los descartados se tachan con el motivo.
