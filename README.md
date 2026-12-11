@@ -23,6 +23,7 @@ Los flujos sirven con cualquier agente: **Claude Code** (el que usamos en los ej
 | [`templates/ci.yml`](templates/ci.yml) | Workflow de GitHub Actions (uv + pytest, PostgreSQL opcional) para copiar en `.github/workflows/ci.yml` de cada proyecto. Ver la [guía del stack §6](docs/GUIA-STACK.md#6-integración-continua-github-actions) |
 | [`templates/.gitignore`](templates/.gitignore) | `.gitignore` para proyectos Python / FastAPI / uv |
 | [`scripts/`](scripts/) | `init-proyecto.ps1` / `init-proyecto.sh`: dejan limpio un repo recién creado desde esta plantilla. Ver [Crear un proyecto nuevo](#crear-un-proyecto-nuevo) |
+| [`docs/GUIA-CLARIFICADOR.md`](docs/GUIA-CLARIFICADOR.md) | Opcional, solo Windows: instalar y usar el agente clarificador (idea y redacta prompts y planes para otros agentes; solo escribe `docs/PENDIENTES.md` y `docs/PLAN-AGENTES.md`). Plantillas en [`templates/clarificador/`](templates/clarificador/), instalador en `scripts/instalar-clarificador.ps1` |
 | [`proyectos/`](proyectos/) | Casos prácticos y notas históricas de proyectos concretos (p. ej. [`TiendaAcuarios`](proyectos/TiendaAcuarios/README.md)) |
 
 ## Primeros pasos para un miembro nuevo
@@ -31,6 +32,7 @@ Los flujos sirven con cualquier agente: **Claude Code** (el que usamos en los ej
 2. **Lee este README completo** y la [guía del stack](docs/GUIA-STACK.md) antes de tocar cualquier repositorio.
 3. **En cada repositorio nuevo,** [créalo desde esta plantilla](#crear-un-proyecto-nuevo).
 4. Tras el primer PR con el check `Tests` en verde, protege `main` con el [Branch Ruleset](docs/PLAN-INSTALACION-EQUIPO.md#31-proteger-main-con-un-branch-ruleset).
+5. *(Opcional, solo Windows)* Instala el [agente clarificador](docs/GUIA-CLARIFICADOR.md) para idear y redactar prompts y planes para tus agentes.
 
 > **Autoría:** en commits, PRs, `pyproject.toml`, `package.json`, `README.md` y encabezados de archivo solo figuran personas. Ningún agente se añade como autor ni con `Co-Authored-By`; si tu herramienta lo hace por defecto, desactívalo. Ver la sección "Autoría" de [`AGENTS-TEMPLATE.md`](AGENTS-TEMPLATE.md).
 
