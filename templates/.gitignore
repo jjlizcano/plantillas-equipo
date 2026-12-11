@@ -22,3 +22,7 @@ Thumbs.db
 
 # Claude Code: settings.json se versiona (configuración del equipo); el local es personal
 .claude/settings.local.json
+
+# Planificación local: puede describir fallos sin corregir
+docs/PENDIENTES.md
+docs/PLAN-AGENTES.md

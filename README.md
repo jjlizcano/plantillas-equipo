@@ -12,6 +12,7 @@ Los flujos sirven con cualquier agente: **Claude Code** (el que usamos en los ej
 |---|---|
 | [`AGENTS-TEMPLATE.md`](AGENTS-TEMPLATE.md) | Plantilla para el `AGENTS.md` / `CLAUDE.md` de cada repositorio (placeholders `<NOMBRE_PROYECTO>`, `<STACK>`, `<COMANDO_TEST>`) |
 | [`docs/REQUERIMIENTOS-EJEMPLO.md`](docs/REQUERIMIENTOS-EJEMPLO.md) | Plantilla del `docs/REQUERIMIENTOS.md` que mantiene cada repositorio (implementados `[x]`, pendientes `[ ]`, criterios de aceptación) |
+| [`docs/PLAN-AGENTES-EJEMPLO.md`](docs/PLAN-AGENTES-EJEMPLO.md) | Plantilla del `docs/PLAN-AGENTES.md` local para repartir trabajo en paralelo: olas y encargos por agente |
 | [`docs/INSTALACION-CLAUDE-CODE.md`](docs/INSTALACION-CLAUDE-CODE.md) | Instalar Claude Code (Windows, Linux, macOS), iniciar sesión, permisos básicos, Modo Advisor y `/init` |
 | [`.claude/settings.json`](.claude/settings.json) | Configuración recomendada de Claude Code para copiar en cada repo: Modo Advisor (Sonnet + Opus asesor + subagentes en Haiku) y bloqueo de lectura de `.env` |
 | [`docs/OTROS-AGENTES.md`](docs/OTROS-AGENTES.md) | Codex, OpenCode y GitHub Copilot: instalación, inicio de sesión, qué archivo de instrucciones leen y cómo proteger `.env` |
@@ -146,9 +147,21 @@ Para features concurrentes. Cada tarea vive en su **propio worktree de Orca**: o
 Cada worktree puede llevar un agente distinto: en los comandos de abajo, cambia `--agent claude` por el de tu agente (p. ej. `--agent codex`) o elige el agente por defecto en **⚙️ → Configuración / Settings** de Orca.
 
 ```
-Crear worktree en Orca → preparar el worktree (.env, dependencias, BD) → AGENTS.md/CLAUDE.md → requerimiento → implementar
+Planificar olas y encargos → crear worktree en Orca → preparar el worktree (.env, dependencias, BD) → AGENTS.md/CLAUDE.md → requerimiento → implementar
 → tests → gh pr create → revisión de otro miembro → merge a main → cerrar worktree
 ```
+
+### Planifica antes de paralelizar
+
+Escribe el reparto en `docs/PLAN-AGENTES.md` antes de abrir los worktrees. Formato: [`docs/PLAN-AGENTES-EJEMPLO.md`](docs/PLAN-AGENTES-EJEMPLO.md).
+
+- **Quien redacta no implementa.** Usa una sesión aparte, con cualquier agente: lee el código, distingue lo comprobado de lo supuesto y escribe un encargo autocontenido por tarea. Tú lo revisas antes de usarlo.
+- **Agrupa en olas.** En la misma ola van tareas que no dependen entre sí. La siguiente empieza cuando una persona ha fusionado los PR de los que depende.
+- **Reparte antes de lanzar:** rama, worktree y puerto de cada tarea, y los IDs `RF-<n>` / `CA<n>` que usará, para que dos agentes no tomen el mismo. Si dos tareas de una ola tocan los mismos archivos, anótalo: quien se fusione después tendrá que actualizar su rama.
+- **Contrasta el reporte** de cada agente con los criterios del encargo antes de pedir la revisión del PR.
+- **`docs/PLAN-AGENTES.md` y `docs/PENDIENTES.md` (tu lista de pendientes) son locales:** no se commitean, porque pueden describir fallos de seguridad sin corregir. Lo acordado con el equipo va en `docs/REQUERIMIENTOS.md`.
+
+Tú repartes los encargos y abres los worktrees. Si quieres que un agente lance y supervise a los demás en Orca, usa su skill `orchestration`; las reglas de arriba y la revisión humana siguen igual.
 
 ### 2.1 Crea un worktree aislado por tarea
 
