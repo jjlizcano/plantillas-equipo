@@ -38,6 +38,19 @@ try {
         Bloquear "'$repo' no contiene un directorio .git (no es la raiz de un checkout principal)."
     }
 
+    # Un junction o enlace simbolico podria sacar la escritura del repo: se rechaza cualquier
+    # reparse point entre la raiz y el archivo (la propia raiz queda fuera: la eliges tu).
+    $partes = $ruta.Substring($raiz.Length).Split('\')
+    $actual = $raiz.TrimEnd('\')
+    foreach ($parte in $partes) {
+        $actual = "$actual\$parte"
+        $atributos = $null
+        try { $atributos = [IO.File]::GetAttributes($actual) } catch { $atributos = $null }
+        if ($null -ne $atributos -and (($atributos -band [IO.FileAttributes]::ReparsePoint) -ne 0)) {
+            Bloquear "'$actual' es un enlace (junction o enlace simbolico); no se escribe a traves de enlaces."
+        }
+    }
+
     # Se consulta desde la raiz: docs puede no existir todavia.
     & git -C $repo check-ignore -q -- "docs/$nombre" 2>$null
     if ($LASTEXITCODE -ne 0) {

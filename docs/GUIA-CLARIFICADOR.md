@@ -39,6 +39,8 @@ Qué hace, por este orden:
 3. Añade `PENDIENTES.md` y `PLAN-AGENTES.md` al gitignore global, si faltan.
 4. Añade al perfil de PowerShell la función `clar`, si no existe.
 
+Si algo falla durante la escritura (archivo bloqueado, sin permisos), el instalador deshace todo lo que había escrito, también la instalación previa si usabas `-Force`, y sale con error. Antes de escribir comprueba que puede leer los archivos de usuario que va a tocar.
+
 | Opción | Efecto |
 |---|---|
 | `-Raiz <ruta>` | Carpeta que contiene tus repos |
@@ -90,6 +92,7 @@ Un hook de escritura es el candado: bloquea cualquier `Edit`/`Write` que no cump
 - Está en la carpeta `docs/` de un repo cuya raíz está bajo la carpeta indicada con `-Raiz`.
 - Esa raíz contiene un directorio `.git`.
 - Git ignora ese archivo (por eso el instalador toca el gitignore global).
+- Ninguna carpeta entre la raíz y el archivo es un enlace (junction o enlace simbólico); si lo fuera, la escritura podría salir del repo.
 
 Si necesitas el historial del repo, el agente te pedirá que lo ejecutes tú: `! git log --oneline -10` deja la salida en la conversación.
 
@@ -120,7 +123,9 @@ Si necesitas el historial del repo, el agente te pedirá que lo ejecutes tú: `!
 | El instalador dice `el clarificador ya está instalado` | Es lo esperado sin `-Force`; no ha cambiado nada. Para reinstalar, añade `-Force` |
 | `Claude Code X es anterior a 2.1.295` | Actualiza Claude Code; el instalador no ha cambiado nada |
 | `no se encuentra 'git'` o `'claude'` en el PATH | Instálalo o abre una terminal nueva y comprueba `git --version` y `claude --version` |
-| `no se pudo interpretar la versión` | Es un aviso: la instalación continúa. Comprueba tú que `claude --version` da 2.1.295 o más |
+| `no se pudo interpretar la versión` | El instalador aborta sin cambiar nada. Comprueba que `claude --version` funciona y da 2.1.295 o más |
+| `no se puede leer` o `no se puede escribir` | Un archivo del instalador está bloqueado o sin permiso; ciérralo y repite. No se ha cambiado nada |
+| `Bloqueado: ... es un enlace` | Un repo, `docs` o una carpeta entre la raíz y el archivo es un junction o enlace simbólico; usa la ruta real como raíz |
 | `claude --agent clarificador` no encuentra el agente | Que `clarificador.md` esté en la carpeta `agents` de `~\.claude` (o de `CLAUDE_CONFIG_DIR`) y empiece por `---` con `name: clarificador` |
 | `clar` no se reconoce | Abre una terminal nueva. Comprueba que el perfil contiene `function clar`. El perfil de Windows PowerShell 5.1 y el de PowerShell 7 son archivos distintos: instala desde la consola que usas, o ejecuta `claude --agent clarificador` |
 | `clar` sigue sin existir y la política de ejecución es `Restricted` o `AllSigned` | El perfil no carga con esa política; el instalador no la cambia |
