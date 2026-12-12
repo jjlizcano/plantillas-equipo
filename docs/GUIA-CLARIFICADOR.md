@@ -30,7 +30,7 @@ Desde el clon de este repo:
 .\scripts\instalar-clarificador.ps1 -Raiz <carpeta de tus repos>
 ```
 
-`<carpeta de tus repos>` es la carpeta que contiene tus repos (cada uno, con su `.git` en la raíz). Si no la indicas, se usa la carpeta que contiene el clon de este repo. Debe existir y no puede llevar comillas dobles.
+`<carpeta de tus repos>` es la carpeta que **contiene** a tus repos, a cualquier profundidad (cada uno, con su `.git` en la raíz). No puede ser un repo: si la raíz es el propio repo, el hook bloquea la escritura. Si no la indicas, se usa la carpeta que contiene el clon de este repo. Debe existir y no puede llevar comillas dobles.
 
 Qué hace, por este orden:
 
@@ -42,7 +42,7 @@ Qué hace, por este orden:
 | Opción | Efecto |
 |---|---|
 | `-Raiz <ruta>` | Carpeta que contiene tus repos |
-| `-Force` | Reinstala sobre una instalación existente, con copia `.bak` de agente y hook |
+| `-Force` | Reinstala sobre una instalación existente, con copia de seguridad `.bak-AAAAMMDD-HHmmss` de agente y hook (cada `-Force` crea copias nuevas y no pisa las anteriores) |
 | `-SinAtajo` | No toca el perfil de PowerShell |
 | `-Perfil <ruta>` | Perfil donde poner `clar` (por defecto, `$PROFILE`) |
 
@@ -67,11 +67,11 @@ git pull --ff-only
 .\scripts\instalar-clarificador.ps1 -Raiz <carpeta de tus repos> -Force
 ```
 
-No hay nada que recuperar: el agente no se edita, se reinstala desde la plantilla. Las copias `.bak` quedan junto a los archivos por si las necesitas.
+No hay nada que recuperar: el agente no se edita, se reinstala desde la plantilla. Las copias `.bak-*` quedan junto a los archivos por si las necesitas.
 
 ## Desinstalar (a mano)
 
-1. Borra `clarificador.md` de la carpeta `agents` y `solo-pendientes.ps1` de la carpeta `hooks`, dentro de `~\.claude` (o de `CLAUDE_CONFIG_DIR`). Borra también los `.bak`, si los hay.
+1. Borra `clarificador.md` de la carpeta `agents` y `solo-pendientes.ps1` de la carpeta `hooks`, dentro de `~\.claude` (o de `CLAUDE_CONFIG_DIR`). Borra también los `.bak-*`, si los hay.
 2. Quita de tu perfil de PowerShell el comentario y la línea `function clar { ... }`.
 3. Si quieres, quita `PENDIENTES.md` y `PLAN-AGENTES.md` del gitignore global (el de `git config --global --get core.excludesFile`, o `~\.config\git\ignore` si no está definido).
 
@@ -79,7 +79,7 @@ No hay nada que recuperar: el agente no se edita, se reinstala desde la plantill
 
 | Puede | No puede |
 |---|---|
-| Leer y buscar en archivos del repo | Usar la terminal (`git`, tests, `gh`) |
+| Leer y buscar en archivos que tu usuario de Windows pueda leer, y consultar la web (WebSearch y WebFetch) | Usar la terminal (`git`, tests, `gh`) |
 | Buscar y leer en la web | Lanzar otros agentes |
 | Hacerte preguntas | Escribir cualquier archivo que no sea uno de los dos de abajo |
 | Escribir **solo** `docs/PENDIENTES.md` y `docs/PLAN-AGENTES.md` de un repo bajo tu raíz (el segundo pide tu confirmación en cada escritura) | |
@@ -108,7 +108,9 @@ Si necesitas el historial del repo, el agente te pedirá que lo ejecutes tú: `!
 - **Solo Windows.** El hook es un script de PowerShell y el instalador asume rutas con letra de unidad.
 - **No escribe desde worktrees.** El hook exige un directorio `.git` en la raíz del repo; en un worktree de Orca `.git` es un archivo. Abre el clarificador en el clon principal del repo.
 - **El gitignore global oculta cualquier `PENDIENTES.md` o `PLAN-AGENTES.md`** en todos tus repos, también los que sí quisieras versionar.
-- **Puede leer cualquier archivo del repo, incluido `.env`.** No está comprobado que las reglas `deny` del `settings.json` del proyecto apliquen a esta sesión; no pongas secretos en un repo que abras con el clarificador sin verificarlo antes.
+- **Puede leer cualquier archivo que tu usuario de Windows pueda leer**, no solo los del repo (por ejemplo, claves en tu carpeta de usuario), y tiene acceso a la web (WebSearch y WebFetch).
+- **Un texto malicioso en una página o en un archivo podría intentar que el agente envíe datos privados a internet.** No abras el clarificador sobre contenido no confiable ni en carpetas con secretos.
+- Sigue sin comprobarse que las reglas `deny` del `settings.json` del proyecto apliquen a esta sesión.
 - Los cambios en el agente se aplican al abrir una sesión nueva.
 
 ## Si algo falla

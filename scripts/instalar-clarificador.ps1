@@ -64,7 +64,7 @@ $existentes = @($agente, $hook | Where-Object { Test-Path -LiteralPath $_ })
 if ($existentes.Count -gt 0 -and -not $Force) {
     Write-Host 'Error: el clarificador ya está instalado:' -ForegroundColor Red
     $existentes | ForEach-Object { Write-Host "  $_" }
-    Write-Host 'No se ha cambiado nada. Para actualizarlo (con copia .bak): .\scripts\instalar-clarificador.ps1 -Force'
+    Write-Host 'No se ha cambiado nada. Para actualizarlo (con copia de seguridad .bak-AAAAMMDD-HHmmss): .\scripts\instalar-clarificador.ps1 -Force'
     exit 1
 }
 
@@ -81,8 +81,11 @@ foreach ($carpeta in (Split-Path -Parent $agente), (Split-Path -Parent $hook)) {
 }
 if ($existentes.Count -gt 0) {
     foreach ($ruta in $existentes) {
-        Copy-Item -LiteralPath $ruta -Destination "$ruta.bak" -Force
-        Write-Host "Copia de seguridad: $ruta.bak"
+        $copia = "$ruta.bak-" + (Get-Date -Format 'yyyyMMdd-HHmmss')
+        $n = 1
+        while (Test-Path -LiteralPath $copia) { $copia = "$ruta.bak-" + (Get-Date -Format 'yyyyMMdd-HHmmss') + "-$n"; $n++ }
+        Copy-Item -LiteralPath $ruta -Destination $copia -Force
+        Write-Host "Copia de seguridad: $copia"
     }
 }
 # Nunca Set-Content -Encoding UTF8: en Windows PowerShell 5.1 anade BOM y el archivo ya no empieza por '---'.
