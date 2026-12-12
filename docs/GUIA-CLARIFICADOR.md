@@ -110,7 +110,7 @@ Si necesitas el historial del repo, el agente te pedirá que lo ejecutes tú: `!
 - **El gitignore global oculta cualquier `PENDIENTES.md` o `PLAN-AGENTES.md`** en todos tus repos, también los que sí quisieras versionar.
 - **Puede leer cualquier archivo que tu usuario de Windows pueda leer**, no solo los del repo (por ejemplo, claves en tu carpeta de usuario), y tiene acceso a la web (WebSearch y WebFetch).
 - **Un texto malicioso en una página o en un archivo podría intentar que el agente envíe datos privados a internet.** No abras el clarificador sobre contenido no confiable ni en carpetas con secretos.
-- Sigue sin comprobarse que las reglas `deny` del `settings.json` del proyecto apliquen a esta sesión.
+- Las reglas `deny` del `settings.json` del proyecto sí aplican a esta sesión (comprobado). Mantenlas al día: son la barrera frente a los secretos del repo. No cubren la lectura fuera del repo ni el acceso a la web.
 - Los cambios en el agente se aplican al abrir una sesión nueva.
 
 ## Si algo falla
