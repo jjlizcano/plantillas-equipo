@@ -42,7 +42,7 @@ if ($salidaVersion -match '(\d+)\.(\d+)\.(\d+)') {
         Fallar "Claude Code $versionClaude es anterior a $versionMinima; sin 'onFailure' el candado del hook fallaría abierto. Actualiza Claude Code."
     }
 } else {
-    Write-Host "Aviso: no se pudo interpretar la versión de Claude Code; se necesita $versionMinima o superior. Se continúa." -ForegroundColor Yellow
+    Fallar "no se pudo interpretar la versión de Claude Code; se necesita $versionMinima o superior."
 }
 
 if ([string]::IsNullOrWhiteSpace($Raiz)) { $Raiz = Split-Path -Parent (Split-Path -Parent $PSScriptRoot) }
@@ -75,26 +75,14 @@ $texto = [IO.File]::ReadAllText($plantillaAgente, [Text.Encoding]::UTF8)
 $texto = $texto.Replace("`r", '').Replace('{{RAIZ}}', $raizYaml).Replace('{{HOOK}}', $hookYaml)
 if ($texto.Contains('{{')) { Fallar 'quedaron marcadores {{...}} sin sustituir en la plantilla.' }
 
-# A partir de aquí se escribe.
-foreach ($carpeta in (Split-Path -Parent $agente), (Split-Path -Parent $hook)) {
-    New-Item -ItemType Directory -Force -Path $carpeta | Out-Null
+# Lectura de archivos del usuario: si no se puede leer (bloqueado, sin permiso), se aborta sin haber escrito nada.
+function Leer-Bytes($ruta) {
+    try { return ,[IO.File]::ReadAllBytes($ruta) }
+    catch { Fallar "no se puede leer '$ruta' (¿bloqueado o sin permiso?): $($_.Exception.Message)" }
 }
-if ($existentes.Count -gt 0) {
-    foreach ($ruta in $existentes) {
-        $copia = "$ruta.bak-" + (Get-Date -Format 'yyyyMMdd-HHmmss')
-        $n = 1
-        while (Test-Path -LiteralPath $copia) { $copia = "$ruta.bak-" + (Get-Date -Format 'yyyyMMdd-HHmmss') + "-$n"; $n++ }
-        Copy-Item -LiteralPath $ruta -Destination $copia -Force
-        Write-Host "Copia de seguridad: $copia"
-    }
-}
-# Nunca Set-Content -Encoding UTF8: en Windows PowerShell 5.1 anade BOM y el archivo ya no empieza por '---'.
-[IO.File]::WriteAllText($agente, $texto, $utf8SinBom)
+function Texto-De([byte[]]$bytes) { if ($null -eq $bytes -or $bytes.Length -eq 0) { return '' }; return (New-Object System.Text.UTF8Encoding $false).GetString($bytes).TrimStart([char]0xFEFF) }
 
-# ---- 5. Hook ----
-Copy-Item -LiteralPath $plantillaHook -Destination $hook -Force
-
-# ---- 6. gitignore global ----
+# ---- 5. gitignore global: se calcula ahora, se escribe después ----
 $ErrorActionPreference = 'Continue'
 $excluye = (& git config --global --get core.excludesFile 2>$null | Out-String).Trim()
 $ErrorActionPreference = 'Stop'
@@ -106,36 +94,144 @@ if ($excluye) {
     $excluye = Join-Path $base 'git\ignore'
 }
 $excluye = [IO.Path]::GetFullPath($excluye)
-New-Item -ItemType Directory -Force -Path (Split-Path -Parent $excluye) | Out-Null
-$contenido = ''
-if (Test-Path -LiteralPath $excluye -PathType Leaf) { $contenido = [IO.File]::ReadAllText($excluye) }
+$ignoreExiste = Test-Path -LiteralPath $excluye -PathType Leaf
+$ignoreBytes = if ($ignoreExiste) { Leer-Bytes $excluye } else { [byte[]]@() }
+$contenido = Texto-De $ignoreBytes
 $presentes = $contenido -split "`r?`n"
 $nuevas = @($lineasIgnore | Where-Object { $presentes -cnotcontains $_ })
+$extraIgnore = ''
 if ($nuevas.Count -gt 0) {
     $nl = if ($contenido.Contains("`r`n")) { "`r`n" } else { "`n" }
-    $extra = ''
-    if ($contenido.Length -gt 0 -and -not $contenido.EndsWith("`n")) { $extra = $nl }
-    $extra += ($nuevas -join $nl) + $nl
-    [IO.File]::AppendAllText($excluye, $extra, $utf8SinBom)
+    if ($contenido.Length -gt 0 -and -not $contenido.EndsWith("`n")) { $extraIgnore = $nl }
+    $extraIgnore += ($nuevas -join $nl) + $nl
 }
 
-# ---- 7. Atajo ----
+# ---- 6. Atajo: se calcula ahora, se escribe después ----
 $atajo = 'omitido (-SinAtajo)'
+$extraPerfil = ''
+$perfilExiste = $false
+$perfilBytes = [byte[]]@()
 if (-not $SinAtajo) {
     $perfilTexto = ''
-    if (Test-Path -LiteralPath $Perfil -PathType Leaf) { $perfilTexto = [IO.File]::ReadAllText($Perfil) }
+    $perfilExiste = Test-Path -LiteralPath $Perfil -PathType Leaf
+    if ($perfilExiste) {
+        $perfilBytes = Leer-Bytes $Perfil
+        $perfilTexto = Texto-De $perfilBytes
+    }
     if ($perfilTexto -match '(?im)^\s*function\s+clar(\s|\{|$)') {
         $atajo = "ya existía en $Perfil"
     } else {
-        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $Perfil) | Out-Null
         $nl = if ($perfilTexto.Contains("`r`n")) { "`r`n" } else { "`n" }
-        $extra = ''
-        if ($perfilTexto.Length -gt 0 -and -not $perfilTexto.EndsWith("`n")) { $extra = $nl }
-        $extra += '# Atajo del agente clarificador (instalar-clarificador.ps1)' + $nl
-        $extra += 'function clar { claude --agent clarificador @args }' + $nl
-        [IO.File]::AppendAllText($Perfil, $extra, $utf8SinBom)
+        if ($perfilTexto.Length -gt 0 -and -not $perfilTexto.EndsWith("`n")) { $extraPerfil = $nl }
+        $extraPerfil += '# Atajo del agente clarificador (instalar-clarificador.ps1)' + $nl
+        $extraPerfil += 'function clar { claude --agent clarificador @args }' + $nl
         $atajo = "añadido a $Perfil"
     }
+}
+
+# ---- 7. Comprobaciones previas de escritura (todavía sin cambiar nada) ----
+function Comprobar-Escritura($ruta) {
+    if (-not (Test-Path -LiteralPath $ruta -PathType Leaf)) { return }
+    try {
+        $flujo = [IO.File]::Open($ruta, 'Open', 'ReadWrite', 'None')
+        $flujo.Close()
+    } catch {
+        Fallar "no se puede escribir en '$ruta' (¿bloqueado, en uso o de solo lectura?)."
+    }
+}
+Comprobar-Escritura $agente
+Comprobar-Escritura $hook
+if ($extraIgnore) { Comprobar-Escritura $excluye }
+if ($extraPerfil) { Comprobar-Escritura $Perfil }
+
+# ---- 8. Escritura con reversión: si algo falla, se deshace todo lo escrito ----
+$deshacer = New-Object System.Collections.ArrayList
+$script:noRevertido = @()
+
+function Registrar($accion) { [void]$deshacer.Add($accion) }
+
+function Deshacer-Todo {
+    for ($i = $deshacer.Count - 1; $i -ge 0; $i--) {
+        $a = $deshacer[$i]
+        try {
+            switch ($a.Tipo) {
+                'borrar'    { if (Test-Path -LiteralPath $a.Ruta) { Remove-Item -LiteralPath $a.Ruta -Force } }
+                'restaurar' { [IO.File]::WriteAllBytes($a.Ruta, $a.Bytes) }
+                'carpeta'   { if (Test-Path -LiteralPath $a.Ruta) { [IO.Directory]::Delete($a.Ruta) } }
+            }
+        } catch { $script:noRevertido += $a.Ruta }
+    }
+}
+
+function Asegurar-Carpeta($ruta) {
+    $faltan = @()
+    $p = $ruta
+    while ($p -and -not (Test-Path -LiteralPath $p -PathType Container)) {
+        $faltan = @($p) + $faltan
+        $p = Split-Path -Parent $p
+    }
+    foreach ($f in $faltan) {
+        [void][IO.Directory]::CreateDirectory($f)
+        Registrar @{ Tipo = 'carpeta'; Ruta = $f }
+    }
+}
+
+# Agente y hook: se escribe un temporal en la misma carpeta y se sustituye el destino de una vez.
+function Escribir-Atomico($ruta, [byte[]]$bytes) {
+    $tmp = "$ruta.tmp-" + [guid]::NewGuid().ToString('N')
+    Registrar @{ Tipo = 'borrar'; Ruta = $tmp }
+    [IO.File]::WriteAllBytes($tmp, $bytes)
+    if (Test-Path -LiteralPath $ruta -PathType Leaf) {
+        Registrar @{ Tipo = 'restaurar'; Ruta = $ruta; Bytes = [IO.File]::ReadAllBytes($ruta) }
+    } else {
+        Registrar @{ Tipo = 'borrar'; Ruta = $ruta }
+    }
+    Move-Item -LiteralPath $tmp -Destination $ruta -Force
+}
+
+# gitignore y perfil son del usuario: se añade en el sitio (sin sustituir el archivo) y se puede restaurar.
+function Anexar-Texto($ruta, $existia, [byte[]]$original, [string]$extra) {
+    if ($null -eq $original) { $original = [byte[]]@() }
+    if ($existia) { Registrar @{ Tipo = 'restaurar'; Ruta = $ruta; Bytes = $original } }
+    else { Registrar @{ Tipo = 'borrar'; Ruta = $ruta } }
+    [IO.File]::AppendAllText($ruta, $extra, $utf8SinBom)
+}
+
+try {
+    Asegurar-Carpeta (Split-Path -Parent $agente)
+    Asegurar-Carpeta (Split-Path -Parent $hook)
+    if ($extraIgnore) { Asegurar-Carpeta (Split-Path -Parent $excluye) }
+    if ($extraPerfil) { Asegurar-Carpeta (Split-Path -Parent $Perfil) }
+
+    foreach ($ruta in $existentes) {
+        $copia = "$ruta.bak-" + (Get-Date -Format 'yyyyMMdd-HHmmss')
+        $n = 1
+        while (Test-Path -LiteralPath $copia) { $copia = "$ruta.bak-" + (Get-Date -Format 'yyyyMMdd-HHmmss') + "-$n"; $n++ }
+        Registrar @{ Tipo = 'borrar'; Ruta = $copia }
+        Copy-Item -LiteralPath $ruta -Destination $copia
+        Write-Host "Copia de seguridad: $copia"
+    }
+
+    # Nunca Set-Content -Encoding UTF8: en Windows PowerShell 5.1 añade BOM y el archivo ya no empieza por '---'.
+    Escribir-Atomico $agente ($utf8SinBom.GetBytes($texto))
+    Escribir-Atomico $hook ([IO.File]::ReadAllBytes($plantillaHook))
+    if ($extraIgnore) { Anexar-Texto $excluye $ignoreExiste $ignoreBytes $extraIgnore }
+    if ($extraPerfil) { Anexar-Texto $Perfil $perfilExiste $perfilBytes $extraPerfil }
+} catch {
+    $motivo = $_.Exception.Message
+    Deshacer-Todo
+    Write-Host "Error al instalar: $motivo" -ForegroundColor Red
+    if ($script:noRevertido.Count -gt 0) {
+        Write-Host 'No se pudo revertir del todo. Revisa a mano:' -ForegroundColor Red
+        $script:noRevertido | Select-Object -Unique | ForEach-Object { Write-Host "  $_" }
+    } else {
+        Write-Host 'Se ha revertido todo lo escrito; no ha cambiado nada.' -ForegroundColor Yellow
+    }
+    exit 1
+}
+
+# ---- 9. Avisos y resumen ----
+if (-not $SinAtajo) {
     # Si el módulo de seguridad no carga, se omite la comprobación: es solo un aviso.
     try { $politica = Get-ExecutionPolicy } catch { $politica = $null }
     if ($politica -eq 'Restricted' -or $politica -eq 'AllSigned') {
@@ -143,8 +239,6 @@ if (-not $SinAtajo) {
     }
     Write-Host 'Aviso: el perfil de Windows PowerShell 5.1 y el de PowerShell 7 son archivos distintos; el atajo solo se ha puesto en el indicado arriba. Para el otro, ejecuta el instalador desde esa consola.' -ForegroundColor Yellow
 }
-
-# ---- 8. Resumen ----
 Write-Host ''
 Write-Host 'Clarificador instalado:' -ForegroundColor Green
 Write-Host "  Agente:           $agente"
