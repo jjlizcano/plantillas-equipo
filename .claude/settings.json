@@ -1,9 +1,7 @@
 {
-  "model": "sonnet",
-  "advisorModel": "opus",
+  "model": "opus",
   "env": {
-    "CLAUDE_CODE_SUBAGENT_MODEL": "haiku",
-    "CLAUDE_CODE_SUBAGENT_MODEL_FORCE": "1"
+    "CLAUDE_CODE_SUBAGENT_MODEL": "haiku"
   },
   "permissions": {
     "allow": [
