@@ -13,7 +13,7 @@ Cómo usarla en un repo nuevo (o en uno que aún no la tenga):
      textos entre <ángulos>.
   4. Borra las secciones o líneas que no apliquen (p. ej. la de frontend si es un monolito).
   5. Si el equipo usa Claude Code, copia .claude/settings.json del repo de plantillas al repo
-     (modelos y bloqueo de .env; ver docs/INSTALACION-CLAUDE-CODE.md).
+     (Modo Advisor y bloqueo de .env; ver docs/INSTALACION-CLAUDE-CODE.md).
   6. Crea docs/REQUERIMIENTOS.md a partir de docs/REQUERIMIENTOS-EJEMPLO.md del repo de
      plantillas. En un repo existente, inventaría primero lo ya implementado como [x].
   7. Copia templates/ci.yml del repo de plantillas a .github/workflows/ci.yml (CI con uv +
@@ -112,12 +112,12 @@ Formato:
 - **Antes de commitear,** revisa `git status --short` y `git diff --staged` para confirmar que no se cuela `.env`, ninguna BD ni archivos ajenos a la tarea.
 - **Si cambias un código de respuesta, una dependencia o algo que no se pidió,** dilo explícitamente en tu respuesta.
 
-### Modelos (Claude Code)
+### Modelos (Claude Code · Modo Advisor)
 
 <!-- Solo aplica a Claude Code con el .claude/settings.json del repo de plantillas. Los demás agentes lo ignoran. -->
 
-- **Trabajas con Opus como único modelo principal.** Los subagentes corren en Haiku, salvo los que definen su propio `model`.
-- **Antes de** decisiones de arquitectura, migraciones o cambios de esquema de la base de datos, y cambios complejos que toquen varios archivos, **presenta un plan breve y espera la aprobación de una persona**.
+- **Ejecutas con Sonnet y Opus es tu asesor.** Los subagentes corren en Haiku.
+- **Consulta al asesor (`consult the advisor`) antes de** decisiones de arquitectura, migraciones o cambios de esquema de la base de datos, y cambios complejos que toquen varios archivos. Si el asesor no está disponible, detente y pregunta antes de seguir.
 
 ### Autoría (cero auto-atribución)
 
