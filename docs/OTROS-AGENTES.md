@@ -78,14 +78,14 @@ UV_CACHE_DIR = ".uv-cache"             # sin esto, `uv run pytest` falla en el s
 
 Si tu cuenta no ofrece alguno de los dos modelos, pregunta al equipo antes de cambiarlos.
 
-**Marca el proyecto como de confianza.** Si no lo es, Codex **ignora `.codex/config.toml` sin avisar**: usa solo tu configuración personal y puede leer `.env` (lo hemos reproducido). Para marcarlo, abre `codex` en el repo y acepta la pregunta de confianza, o lánzalo una vez con `codex exec --trust`. Queda guardado en tu `~/.codex/config.toml`, con la ruta del repo:
+**Marca el proyecto como de confianza.** Si no lo es, Codex **ignora `.codex/config.toml` sin avisar**: usa solo tu configuración personal y puede leer `.env` (lo hemos reproducido). Para marcarlo, abre `codex` en el repo y acepta la pregunta de confianza, o lánzalo una vez con `codex exec --trust`. Ojo: según la ayuda de Codex, `--trust` también da confianza a los comandos MCP del proyecto, que se ejecutan fuera del sandbox; revisa antes la configuración MCP del repo. Queda guardado en tu `~/.codex/config.toml`, con la ruta del repo:
 
 ```toml
 [projects.'c:\ruta\al\repo']
 trust_level = "trusted"
 ```
 
-La confianza del repo principal vale también para sus worktrees. **Para comprobarlo:** dentro de `codex`, escribe `/status` y abre la pestaña *Configuration*: debe decir `Permissions: Profile equipo` y el modelo `GPT-6.3-Astra`. Sin gastar cupo, `codex doctor` en el repo debe mostrar `model gpt-6.3-astra` y `denied-read rules 3`; si muestra `<default>` y `0`, Codex no está usando la configuración del repo.
+Cada carpeta tiene su propia entrada: un worktree puede no ser de confianza aunque el repo principal sí lo sea (Orca añade la entrada de los worktrees que crea), así que compruébalo también en cada worktree. **Para comprobarlo:** dentro de `codex`, escribe `/status` y abre la pestaña *Configuration*: debe decir `Permissions: Profile equipo` y el modelo `GPT-6.3-Astra`. Sin gastar cupo, `codex doctor` en el repo debe mostrar `model gpt-6.3-astra` y `denied-read rules 3`; si muestra `<default>` y `0`, Codex no está usando la configuración del repo.
 
 **No lo combines con `sandbox_mode`.** La documentación de Codex dice que los perfiles de permisos (`default_permissions` y `[permissions]`) no se combinan con los ajustes antiguos (`sandbox_mode`, `[sandbox_workspace_write]` o `--sandbox`): si aparece uno de ellos, Codex usa los antiguos e ignora el perfil. En nuestras pruebas, un `sandbox_mode` del usuario no anuló el bloqueo del repo, pero no cuentes con ello: **quita `sandbox_mode` de tu `~/.codex/config.toml`** y no lances Codex con `--sandbox`. Nunca uses `danger-full-access`, `--yolo` ni `--dangerously-bypass-approvals-and-sandbox`.
 
@@ -100,12 +100,21 @@ La confianza del repo principal vale también para sus worktrees. **Para comprob
 
 **Git y `uv` dentro del sandbox:**
 
-- `git add` y `git commit` **piden aprobación**, porque `.git` es de solo lectura dentro del sandbox. En una sesión interactiva, acepta y se ejecutan. En `codex exec` no se puede aprobar, así que fallan. Es intencionado: no añadas reglas que permitan Git sin preguntar. Si al aprobar aparece `helper_unknown_error`, el sandbox de Windows está mal instalado: revisa `codex doctor` y repáralo.
+- `git add` y `git commit` **piden aprobación**, porque `.git` es de solo lectura dentro del sandbox. En una sesión interactiva, acéptala. En `codex exec` no se puede aprobar, así que fallan. Es intencionado: no añadas reglas que permitan Git sin preguntar. En nuestras pruebas, el commit aprobado solo funcionó con el sandbox `mxc`. Con `elevated` falló al aprobarlo (`helper_unknown_error: setup refresh had errors`) por una instalación rota del sandbox en ese equipo, que `codex doctor` ya señalaba (`sandbox provisioning failed`). Si te pasa, repara la instalación o prueba `mxc`.
 - `UV_CACHE_DIR = ".uv-cache"` deja la caché de `uv` dentro del repo, donde el sandbox puede escribir; con la caché normal, `uv run pytest` falla. `uv` crea en esa carpeta su propio `.gitignore`, así que no ensucia Git. Si `uv` necesita descargar paquetes, Codex puede pedir aprobación, porque el sandbox no tiene red.
 
-**Perfiles personales:** el `.codex/config.toml` del repo prevalece sobre un perfil cargado con `--profile`. Para imponer otro valor hace falta `-c clave=valor` al lanzar Codex.
+**Perfiles personales:** el `.codex/config.toml` del repo prevalece sobre un perfil cargado con `--profile`. Para imponer otro valor hay que pasarlo al lanzar Codex: con su opción propia si existe (`--model`, por ejemplo) o con `-c clave=valor`. En Codex 0.179.0, la ayuda marca `-c` como *Deprecated* y recomienda una opción propia o el `config.toml`; de momento sigue funcionando.
 
-**En Orca:** Orca lanza Codex sin opciones de sandbox (solo añade variables de entorno con `-c shell_environment_policy.set.ORCA_...`), así que se aplica la configuración del repo. Compruébalo con `/status`.
+**En Orca:** el bloqueo de `.env` depende del modo de permisos de Codex que elijas en Orca, porque cada modo añade opciones distintas al lanzarlo (según el código de Orca):
+
+| Modo en Orca | Opciones que añade | ¿`.env` bloqueado? |
+|---|---|---|
+| Ajustes de Codex (por defecto) | Ninguna de permisos; solo variables `-c shell_environment_policy.set.ORCA_...` | **Sí.** Es el único modo que hemos probado: `.env` y `.env.local` dieron «Acceso denegado» |
+| *Ask* | `-a on-request -s read-only` | **No cuentes con ello.** `-s` es el ajuste antiguo de sandbox: según la documentación, con él Codex ignora el perfil `equipo`. Sin probar |
+| *Auto* | `--approve-for-me` (usa el sandbox `workspace-write`) | **No cuentes con ello**, por el mismo motivo. Sin probar |
+| *Full access* | `--dangerously-bypass-approvals-and-sandbox` | **No.** Quita el sandbox y el bloqueo |
+
+Usa el modo por defecto con Codex, no añadas argumentos propios de sandbox y comprueba con `/status` que dice `Profile equipo`.
 
 ---
 
