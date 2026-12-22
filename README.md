@@ -22,6 +22,8 @@ Los flujos sirven con cualquier agente: **Claude Code** (el que usamos en los ej
 | [`postgres/`](postgres/) | `compose.yaml` y `.env.example` base de PostgreSQL para copiar en cada proyecto |
 | [`templates/ci.yml`](templates/ci.yml) | Workflow de GitHub Actions (uv + pytest, PostgreSQL opcional) para copiar en `.github/workflows/ci.yml` de cada proyecto. Ver la [guía del stack §6](docs/GUIA-STACK.md#6-integración-continua-github-actions) |
 | [`templates/.gitignore`](templates/.gitignore) | `.gitignore` para proyectos Python / FastAPI / uv |
+| [`templates/SUPERVISOR.md`](templates/SUPERVISOR.md) | Rol opcional para coordinar a otros agentes: aclara la idea, redacta los encargos y verifica los PR. Cada persona usa su copia y no la sube al repo |
+| [`templates/ORQUESTADOR.md`](templates/ORQUESTADOR.md) | Rol opcional para coordinar a otros agentes: reparte los encargos entre ellos. Cada persona usa su copia y no la sube al repo |
 | [`scripts/`](scripts/) | `init-proyecto.ps1` / `init-proyecto.sh`: dejan limpio un repo recién creado desde esta plantilla. Ver [Crear un proyecto nuevo](#crear-un-proyecto-nuevo) |
 | [`proyectos/`](proyectos/) | Casos prácticos y notas históricas de proyectos concretos (p. ej. [`TiendaAcuarios`](proyectos/TiendaAcuarios/README.md)) |
 
@@ -142,6 +144,8 @@ El cuerpo del PR dice **qué cambia**, **cómo se probó** y qué **`RF-<n>`** c
 ## Flujo 2: Trabajo en paralelo con Orca + agentes de IA
 
 Para features concurrentes. Cada tarea vive en su **propio worktree de Orca**: otra carpeta, otra rama y otro agente, sobre el mismo repositorio. Instalación y configuración: [`docs/INSTALACION-ORCA.md`](docs/INSTALACION-ORCA.md).
+
+**Opcional, para coordinar varios agentes:** el [Supervisor](templates/SUPERVISOR.md) redacta los encargos y verifica los PR, y el [Orquestador](templates/ORQUESTADOR.md) los reparte. Consúltalos en este repo: `init-proyecto` borra `templates/` en los proyectos nuevos.
 
 Cada worktree puede llevar un agente distinto: en los comandos de abajo, cambia `--agent claude` por el de tu agente (p. ej. `--agent codex`) o elige el agente por defecto en **⚙️ → Configuración / Settings** de Orca.
 
