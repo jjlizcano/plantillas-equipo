@@ -112,12 +112,15 @@ Formato:
 - **Antes de commitear,** revisa `git status --short` y `git diff --staged` para confirmar que no se cuela `.env`, ninguna BD ni archivos ajenos a la tarea.
 - **Si cambias un código de respuesta, una dependencia o algo que no se pidió,** dilo explícitamente en tu respuesta.
 
+### Planificación
+
+- **Antes de** decisiones de arquitectura, migraciones o cambios de esquema de la base de datos, y cambios complejos que toquen varios archivos, **presenta un plan breve y espera la aprobación de una persona**. Si el encargo ya trae ese plan aprobado por una persona, no vuelvas a pedirla mientras no te salgas de su alcance.
+
 ### Modelos (Claude Code)
 
 <!-- Solo aplica a Claude Code con el .claude/settings.json del repo de plantillas. Los demás agentes lo ignoran. -->
 
-- **Trabajas con Opus como único modelo principal.** Los subagentes corren en Haiku, salvo los que definen su propio `model`.
-- **Antes de** decisiones de arquitectura, migraciones o cambios de esquema de la base de datos, y cambios complejos que toquen varios archivos, **presenta un plan breve y espera la aprobación de una persona**.
+- **Trabajas con Opus como único modelo principal.** Los subagentes corren en Haiku, salvo `Explore` y `Plan`, que usan el modelo principal, y los que definen su propio `model`.
 
 ### Autoría (cero auto-atribución)
 

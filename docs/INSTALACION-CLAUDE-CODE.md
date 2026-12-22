@@ -65,7 +65,7 @@ Claude Code pide aprobación antes de editar archivos o ejecutar comandos. **Lee
 | Aceptar ediciones | Edita sin preguntar, pero sigue pidiendo permiso para los comandos |
 | Plan | Solo lee y propone un plan, sin tocar nada. Úsalo antes de tareas grandes |
 
-**Reglas del equipo.** Cada repositorio versiona sus permisos en `.claude/settings.json`. La configuración recomendada completa (estos permisos más el [modelos](#6-modelos-opus--haiku)) está en [`.claude/settings.json`](../.claude/settings.json) del repo de plantillas: cópiala a la raíz de cada repo. Como mínimo, bloquea la lectura de secretos y permite los comandos seguros de siempre:
+**Reglas del equipo.** Cada repositorio versiona sus permisos en `.claude/settings.json`. La configuración recomendada completa (estos permisos más la [configuración de modelos](#6-modelos-opus--haiku)) está en [`.claude/settings.json`](../.claude/settings.json) del repo de plantillas: cópiala a la raíz de cada repo. Como mínimo, bloquea la lectura de secretos y permite los comandos seguros de siempre:
 
 ```json
 {
@@ -120,9 +120,9 @@ Configuración recomendada del equipo para repartir el trabajo entre modelos:
 | Papel | Modelo | Qué hace |
 |---|---|---|
 | Principal | **Opus** | Lee, edita y ejecuta: hace el trabajo de la sesión |
-| Subagentes | **Haiku** por defecto | Búsquedas y tareas delegadas (Explore, agentes propios, compañeros de equipo). Los que definen su propio `model` lo conservan |
+| Subagentes | **Haiku** por defecto | Tareas delegadas (agentes propios, compañeros de equipo). Los que definen su propio `model` lo conservan. Excepción: los integrados `Explore` y `Plan` usan el modelo principal (aquí, Opus) |
 
-La regla de cuándo presentar un plan y esperar la aprobación de una persona (arquitectura, migraciones de BD, cambios complejos en varios archivos) está en la sección "Modelos" de [`AGENTS-TEMPLATE.md`](../AGENTS-TEMPLATE.md).
+La regla de cuándo presentar un plan y esperar la aprobación de una persona (arquitectura, migraciones de BD, cambios complejos en varios archivos) está en la sección "Planificación" de [`AGENTS-TEMPLATE.md`](../AGENTS-TEMPLATE.md).
 
 ### 6.1 Requisitos
 
@@ -149,7 +149,7 @@ La regla de cuándo presentar un plan y esperar la aprobación de una persona (a
 ```
 
 - **`model`:** el modelo principal de la sesión.
-- **`CLAUDE_CODE_SUBAGENT_MODEL`:** el modelo de los subagentes que no tienen otro asignado. Un subagente puede fijar otro con `model:` en su archivo (p. ej. `model: opus` para uno que revisa PR).
+- **`CLAUDE_CODE_SUBAGENT_MODEL`:** el modelo de los subagentes que no tienen otro asignado. Un subagente puede fijar otro con `model:` en su archivo (p. ej. `model: opus` para uno que revisa PR). Excepción: sin `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`, esta variable no cambia el modelo de los subagentes integrados `Explore` y `Plan`: usan el de la conversación principal, aquí Opus. Fuente: [documentación de subagentes](https://code.claude.com/docs/en/sub-agents).
 
 La configuración del repo (`.claude/settings.json`) prevalece sobre la global. Los cambios en `env` se aplican al abrir una sesión nueva.
 
@@ -164,11 +164,16 @@ Abre una sesión nueva con `claude` dentro del repo y comprueba:
 
 ### 6.4 Revertir
 
-Durante la sesión:
+Hay dos formas de cambiar el modelo principal durante una sesión:
+
+- **Solo esta sesión:** abre `/model` y pulsa `s` sobre el modelo elegido.
+- **Además, como predeterminado del usuario:** `/model sonnet` guarda la elección como tu modelo por defecto.
 
 ```text
-/model sonnet     # cambia el modelo principal solo en esta sesión
+/model sonnet     # cambia el modelo principal y lo deja como predeterminado del usuario
 ```
+
+Si el repo fija `model` en su `.claude/settings.json`, ese valor vuelve a aplicarse en cada sesión nueva. Fuente: [configuración de modelos](https://code.claude.com/docs/en/model-config).
 
 Para revertirlo del todo, quita `model` y la variable de `env` de `~/.claude/settings.json` y, si el repo los versiona, de su `.claude/settings.json` (en una rama y un PR).
 
