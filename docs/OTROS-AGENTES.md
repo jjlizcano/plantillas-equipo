@@ -85,7 +85,7 @@ Si tu cuenta no ofrece alguno de los dos modelos, pregunta al equipo antes de ca
 trust_level = "trusted"
 ```
 
-Cada carpeta tiene su propia entrada: un worktree puede no ser de confianza aunque el repo principal sí lo sea (Orca suele añadir la entrada del worktree al lanzar el agente, si tiene activada la confianza de espacios de trabajo, y en los chats lanza Codex con `--trust`), así que compruébalo también en cada worktree. **Para comprobarlo:** dentro de `codex`, escribe `/status` y abre la pestaña *Configuration*: debe decir `Permissions: Profile equipo` y el modelo `GPT-6.3-Astra`. Sin gastar cupo, `codex doctor` en el repo debe mostrar `model gpt-6.3-astra` y `denied-read rules 3`; si muestra `<default>` y `0`, Codex no está usando la configuración del repo.
+Cada carpeta tiene su propia entrada: un worktree puede no ser de confianza aunque el repo principal sí lo sea (Orca suele añadir la entrada del worktree al lanzar Codex, en terminal y en chats, si tiene activada la confianza de espacios de trabajo), así que compruébalo también en cada worktree. **Para comprobarlo:** dentro de `codex`, escribe `/status` y abre la pestaña *Configuration*: debe decir `Permissions: Profile equipo` y el modelo `GPT-6.3-Astra`. Sin gastar cupo, `codex doctor` en el repo debe mostrar `model gpt-6.3-astra` y `denied-read rules 3`; si muestra `<default>` y `0`, Codex no está usando la configuración del repo.
 
 **No lo combines con `sandbox_mode`.** La documentación de Codex dice que los perfiles de permisos (`default_permissions` y `[permissions]`) no se combinan con los ajustes antiguos (`sandbox_mode`, `[sandbox_workspace_write]` o `--sandbox`): si aparece uno de ellos, Codex usa los antiguos e ignora el perfil. En nuestras pruebas, un `sandbox_mode` del usuario no anuló el bloqueo del repo, pero no cuentes con ello: **quita `sandbox_mode` de tu `~/.codex/config.toml`** y no lances Codex con `--sandbox`. Nunca uses `danger-full-access`, `--yolo` ni `--dangerously-bypass-approvals-and-sandbox`.
 
@@ -105,16 +105,16 @@ Cada carpeta tiene su propia entrada: un worktree puede no ser de confianza aunq
 
 **Perfiles personales:** el `.codex/config.toml` del repo prevalece sobre un perfil cargado con `--profile`. Para imponer otro valor hay que pasarlo al lanzar Codex: con su opción propia si existe (`--model`, por ejemplo) o con `-c clave=valor`. En Codex 0.179.0, la ayuda marca `-c` como *Deprecated* y recomienda una opción propia o el `config.toml`; de momento sigue funcionando.
 
-**En Orca:** el bloqueo de `.env` depende del modo de permisos de Codex que elijas en Orca, porque cada modo añade opciones distintas al lanzarlo (según el código de Orca):
+**En Orca:** el bloqueo de `.env` depende del modo de permisos de Codex que elijas en Orca, porque cada modo añade opciones distintas al lanzarlo (según el código de Orca 1.4.317). **Ojo: el modo predeterminado de Orca es *Full access*,** así que con la instalación por defecto Codex se lanza con `--dangerously-bypass-approvals-and-sandbox` y `.env` **no** queda bloqueado.
 
 | Modo en Orca | Opciones que añade | ¿`.env` bloqueado? |
 |---|---|---|
-| Ajustes de Codex (por defecto) | Ninguna de permisos; solo `--no-daemon` y variables con `-c shell_environment_policy.set.ORCA_...` (y `SSH_CONNECTION`) | **Sí.** Es el único modo que hemos probado: `.env` y `.env.local` dieron «Acceso denegado» |
+| Ajustes de Codex | Ninguna de permisos; solo `--no-daemon` y variables con `-c shell_environment_policy.set.ORCA_...` (y `SSH_CONNECTION`) | **Sí.** Es el único modo que hemos probado: `.env` y `.env.local` dieron «Acceso denegado» |
 | *Ask* | `-a on-request -s read-only -c approvals_reviewer=user` | **No cuentes con ello.** `-s` es el ajuste antiguo de sandbox: según la documentación, con él Codex ignora el perfil `equipo`. Sin probar |
 | *Auto* | `--approve-for-me` | **No cuentes con ello.** Deducción nuestra, sin probar: la ayuda de Codex dice que usa el sandbox antiguo `workspace-write`, que según la documentación ignora el perfil; además, las aprobaciones las decide un revisor automático, no tú |
-| *Full access* | `--dangerously-bypass-approvals-and-sandbox` | **No.** Quita el sandbox y el bloqueo |
+| *Full access* (predeterminado en Orca) | `--dangerously-bypass-approvals-and-sandbox` | **No.** Quita el sandbox y el bloqueo |
 
-Usa el modo por defecto con Codex, no añadas argumentos propios de sandbox y comprueba con `/status` que dice `Profile equipo`.
+Con Codex, elige a propósito el modo *Ajustes de Codex* en los ajustes de permisos de agentes de Orca (no viene así por defecto), no añadas argumentos propios de sandbox y comprueba con `/status` que dice `Profile equipo`.
 
 ---
 
