@@ -15,7 +15,7 @@ Claude Code tiene su propia guía: [`INSTALACION-CLAUDE-CODE.md`](INSTALACION-CL
 | Lee `AGENTS.md` | Vía `CLAUDE.md` con `@AGENTS.md` | ✅ | ✅ (si no hay, lee `CLAUDE.md`) | ✅ (también `CLAUDE.md`: recibe las reglas dos veces, ver [§5](#copilot-cli)) |
 | Genera instrucciones con `/init` | ✅ (`CLAUDE.md`) | ✅ (`AGENTS.md`) | Ver su documentación | No documentado |
 | Inicio de sesión | `claude` → navegador | `codex` → *Sign in with ChatGPT* | `/connect` dentro de la TUI | `/login` dentro de la sesión |
-| Permisos | `.claude/settings.json` | `~/.codex/config.toml` | `opencode.json` | Flags `--allow-tool` / `--deny-tool` |
+| Permisos | `.claude/settings.json` | `.codex/config.toml` (proyecto de confianza) | `opencode.json` | Flags `--allow-tool` / `--deny-tool` |
 | Bloquear la **lectura** de `.env` | ✅ `Read(./.env)` | ✅ con *permission profiles* | ✅ `*.env` y `*.env.*` | ❌ no documentado: ver [§5](#copilot-cli) |
 
 **Por qué funciona con todos:** la plantilla [`AGENTS-TEMPLATE.md`](../AGENTS-TEMPLATE.md) deja las reglas en `AGENTS.md`, que es el formato que leen Codex, OpenCode y Copilot. `CLAUDE.md` es solo una línea, `@AGENTS.md`, para Claude Code. No hace falta mantener un archivo de instrucciones por agente.
@@ -34,7 +34,7 @@ Claude Code tiene su propia guía: [`INSTALACION-CLAUDE-CODE.md`](INSTALACION-CL
 
 ## 3. Codex (OpenAI)
 
-Documentación: <https://developers.openai.com/codex/cli>
+Documentación: <https://learn.chatgpt.com/docs/codex/cli>
 
 **Instalar:**
 
@@ -50,14 +50,62 @@ Documentación: <https://developers.openai.com/codex/cli>
 
 **Instrucciones:** lee `AGENTS.md` desde la raíz del repo hasta la carpeta actual, más un `~/.codex/AGENTS.md` global. **No lee `CLAUDE.md`**, así que en los repos de la empresa las reglas tienen que estar en `AGENTS.md` (como indica la plantilla).
 
-**Permisos** (`~/.codex/config.toml`; también admite `.codex/config.toml` por proyecto si el proyecto es de confianza):
+**Permisos:** el repo de plantillas trae [`.codex/config.toml`](../.codex/config.toml), con los modelos del equipo y el bloqueo de `.env`. Cópialo a la raíz de cada repo, igual que `.claude/settings.json`:
 
 ```toml
-approval_policy = "on-request"     # pide aprobación cuando lo necesita
-sandbox_mode    = "workspace-write" # solo escribe dentro del repo
+model = "gpt-6.3-astra"                # modelo principal
+approval_policy = "on-request"         # pide aprobación cuando la necesita
+default_permissions = "equipo"         # perfil de permisos de abajo
+
+[agents]
+default_subagent_model = "gpt-6-luna"  # modelo de los subagentes
+
+[permissions.equipo]
+description = "Escribe en el repo y no lee .env."
+extends = ":workspace"                 # lee y escribe dentro del repo
+
+[permissions.equipo.filesystem]
+glob_scan_max_depth = 8                # hasta qué profundidad busca los .env
+
+[permissions.equipo.filesystem.":workspace_roots"]
+"**/*.env" = "deny"
+"**/.env.local" = "deny"
+"**/.env.production" = "deny"
+
+[shell_environment_policy.set]
+UV_CACHE_DIR = ".uv-cache"             # sin esto, `uv run pytest` falla en el sandbox
 ```
 
-No uses `sandbox_mode = "danger-full-access"` en tu máquina de trabajo. Codex permite además denegar rutas concretas, como `.env`, con *permission profiles*. Consulta la referencia de configuración oficial antes de copiar una sintaxis.
+Si tu cuenta no ofrece alguno de los dos modelos, pregunta al equipo antes de cambiarlos.
+
+**Marca el proyecto como de confianza.** Si no lo es, Codex **ignora `.codex/config.toml` sin avisar**: usa solo tu configuración personal y puede leer `.env` (lo hemos reproducido). Para marcarlo, abre `codex` en el repo y acepta la pregunta de confianza, o lánzalo una vez con `codex exec --trust`. Queda guardado en tu `~/.codex/config.toml`, con la ruta del repo:
+
+```toml
+[projects.'c:\ruta\al\repo']
+trust_level = "trusted"
+```
+
+La confianza del repo principal vale también para sus worktrees. **Para comprobarlo:** dentro de `codex`, escribe `/status` y abre la pestaña *Configuration*: debe decir `Permissions: Profile equipo` y el modelo `GPT-6.3-Astra`. Sin gastar cupo, `codex doctor` en el repo debe mostrar `model gpt-6.3-astra` y `denied-read rules 3`; si muestra `<default>` y `0`, Codex no está usando la configuración del repo.
+
+**No lo combines con `sandbox_mode`.** La documentación de Codex dice que los perfiles de permisos (`default_permissions` y `[permissions]`) no se combinan con los ajustes antiguos (`sandbox_mode`, `[sandbox_workspace_write]` o `--sandbox`): si aparece uno de ellos, Codex usa los antiguos e ignora el perfil. En nuestras pruebas, un `sandbox_mode` del usuario no anuló el bloqueo del repo, pero no cuentes con ello: **quita `sandbox_mode` de tu `~/.codex/config.toml`** y no lances Codex con `--sandbox`. Nunca uses `danger-full-access`, `--yolo` ni `--dangerously-bypass-approvals-and-sandbox`.
+
+**Qué se bloquea y qué no:**
+
+- Solo los nombres listados: `.env`, cualquier `*.env`, `.env.local` y `.env.production`. Si el proyecto usa otro (`.env.staging`, por ejemplo), añade su línea. `.env.example` se puede leer.
+- Solo hasta 8 carpetas de profundidad (`glob_scan_max_depth`). Más abajo no hay protección.
+- **No uses `"**/.env.*"`:** bloquea también `.env.example`, y no se puede reabrir.
+- El bloqueo se calcula **al arrancar cada proceso**. Un `.env` creado después sigue siendo legible para un proceso ya abierto: crea los `.env` antes de abrir Codex, o ábrelo de nuevo.
+- **En Windows**, el bloqueo necesita el sandbox `mxc` o `elevated`; `unelevated` no admite denegar lecturas. `codex doctor` muestra cuál usas (`sandbox backend`) y si su instalación falló (`sandbox provisioning failed`).
+- Los **subagentes** heredan los permisos de la sesión que los lanza; el archivo de un subagente no puede cambiarlos. En nuestras pruebas, el subagente usó `gpt-6-luna` y respetó el bloqueo.
+
+**Git y `uv` dentro del sandbox:**
+
+- `git add` y `git commit` **piden aprobación**, porque `.git` es de solo lectura dentro del sandbox. En una sesión interactiva, acepta y se ejecutan. En `codex exec` no se puede aprobar, así que fallan. Es intencionado: no añadas reglas que permitan Git sin preguntar. Si al aprobar aparece `helper_unknown_error`, el sandbox de Windows está mal instalado: revisa `codex doctor` y repáralo.
+- `UV_CACHE_DIR = ".uv-cache"` deja la caché de `uv` dentro del repo, donde el sandbox puede escribir; con la caché normal, `uv run pytest` falla. `uv` crea en esa carpeta su propio `.gitignore`, así que no ensucia Git. Si `uv` necesita descargar paquetes, Codex puede pedir aprobación, porque el sandbox no tiene red.
+
+**Perfiles personales:** el `.codex/config.toml` del repo prevalece sobre un perfil cargado con `--profile`. Para imponer otro valor hace falta `-c clave=valor` al lanzar Codex.
+
+**En Orca:** Orca lanza Codex sin opciones de sandbox (solo añade variables de entorno con `-c shell_environment_policy.set.ORCA_...`), así que se aplica la configuración del repo. Compruébalo con `/status`.
 
 ---
 
@@ -150,5 +198,5 @@ Copilot Chat en modo agente también lee `AGENTS.md`. Abre la carpeta del worktr
 - [ ] El agente abre dentro del repo con la cuenta autorizada para el proyecto.
 - [ ] Si la cuenta es personal, el uso de datos para entrenamiento está desactivado.
 - [ ] Al preguntarle "¿qué reglas obligatorias tiene este repo?", cita las de `AGENTS.md`.
-- [ ] La lectura de `.env` está denegada (Claude Code, Codex, OpenCode). Con Copilot CLI: la escritura está denegada y el `.env` solo tiene valores de desarrollo local.
+- [ ] La lectura de `.env` está denegada (Claude Code, Codex, OpenCode). Con Codex, además, el proyecto es de confianza y `/status` muestra `Profile equipo`. Con Copilot CLI: la escritura está denegada y el `.env` solo tiene valores de desarrollo local.
 - [ ] En Orca, un worktree de prueba arranca con tu agente y se elimina sin errores.

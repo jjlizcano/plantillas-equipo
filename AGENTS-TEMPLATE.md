@@ -12,8 +12,10 @@ Cómo usarla en un repo nuevo (o en uno que aún no la tenga):
   3. Reemplaza los placeholders: <NOMBRE_PROYECTO>, <STACK>, <COMANDO_TEST> y el resto de
      textos entre <ángulos>.
   4. Borra las secciones o líneas que no apliquen (p. ej. la de frontend si es un monolito).
-  5. Si el equipo usa Claude Code, copia .claude/settings.json del repo de plantillas al repo
-     (modelos y bloqueo de .env; ver docs/INSTALACION-CLAUDE-CODE.md).
+  5. Copia del repo de plantillas la configuración del agente que use el equipo (modelos y
+     bloqueo de .env): con Claude Code, .claude/settings.json (ver
+     docs/INSTALACION-CLAUDE-CODE.md); con Codex, .codex/config.toml, y marca el proyecto como
+     de confianza (ver docs/OTROS-AGENTES.md, sección 3). Si usan los dos, copia ambos.
   6. Crea docs/REQUERIMIENTOS.md a partir de docs/REQUERIMIENTOS-EJEMPLO.md del repo de
      plantillas. En un repo existente, inventaría primero lo ya implementado como [x].
   7. Copia templates/ci.yml del repo de plantillas a .github/workflows/ci.yml (CI con uv +

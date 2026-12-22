@@ -14,6 +14,7 @@ Los flujos sirven con cualquier agente: **Claude Code** (el que usamos en los ej
 | [`docs/REQUERIMIENTOS-EJEMPLO.md`](docs/REQUERIMIENTOS-EJEMPLO.md) | Plantilla del `docs/REQUERIMIENTOS.md` que mantiene cada repositorio (implementados `[x]`, pendientes `[ ]`, criterios de aceptación) |
 | [`docs/INSTALACION-CLAUDE-CODE.md`](docs/INSTALACION-CLAUDE-CODE.md) | Instalar Claude Code (Windows, Linux, macOS), iniciar sesión, permisos básicos, modelos (Opus + subagentes en Haiku por defecto) y `/init` |
 | [`.claude/settings.json`](.claude/settings.json) | Configuración recomendada de Claude Code para copiar en cada repo: modelos (Opus + subagentes en Haiku por defecto) y bloqueo de lectura de `.env` |
+| [`.codex/config.toml`](.codex/config.toml) | Configuración recomendada de Codex para copiar en cada repo: modelos (`gpt-6.3-astra` + subagentes en `gpt-6-luna`) y bloqueo de lectura de `.env`. Solo se aplica si el proyecto es de confianza: ver [Otros agentes §3](docs/OTROS-AGENTES.md#3-codex-openai) |
 | [`docs/OTROS-AGENTES.md`](docs/OTROS-AGENTES.md) | Codex, OpenCode y GitHub Copilot: instalación, inicio de sesión, qué archivo de instrucciones leen y cómo proteger `.env` |
 | [`docs/INSTALACION-ORCA.md`](docs/INSTALACION-ORCA.md) | Instalar Orca, ruta base de proyectos, enlazar repos y elegir el agente |
 | [`docs/PLAN-INSTALACION-EQUIPO.md`](docs/PLAN-INSTALACION-EQUIPO.md) | Instalación completa del entorno por fases (Git, Node, uv, Docker, gh, herramientas, Orca, Claude Code) |
@@ -52,7 +53,7 @@ Los flujos sirven con cualquier agente: **Claude Code** (el que usamos en los ej
 
 4. Completa `AGENTS.md` y **revisa el resultado** antes de commitear: `git add -A`, `git status` y `git diff --staged`.
 
-El script crea `AGENTS.md`, `CLAUDE.md` (`@AGENTS.md`) y `.github/workflows/ci.yml`, reemplaza el `.gitignore` por [`templates/.gitignore`](templates/.gitignore) y conserva `.claude/`. **Borra** `docs/`, `proyectos/`, `postgres/`, `templates/`, `scripts/`, `AGENTS-TEMPLATE.md` y `README.md`. Si `AGENTS.md` o `CLAUDE.md` ya existen, no los toca. No lo ejecutes en un proyecto con documentación propia en esas rutas.
+El script crea `AGENTS.md`, `CLAUDE.md` (`@AGENTS.md`) y `.github/workflows/ci.yml`, reemplaza el `.gitignore` por [`templates/.gitignore`](templates/.gitignore) y conserva `.claude/` y `.codex/`. **Borra** `docs/`, `proyectos/`, `postgres/`, `templates/`, `scripts/`, `AGENTS-TEMPLATE.md` y `README.md`. Si `AGENTS.md` o `CLAUDE.md` ya existen, no los toca. No lo ejecutes en un proyecto con documentación propia en esas rutas.
 
 Después:
 
@@ -60,7 +61,7 @@ Después:
 - Si usa PostgreSQL, copia [`postgres/`](postgres/) desde este repo.
 - Antes del primer PR, inicializa el proyecto con uv, añade `pytest` y `httpx2` y al menos un test: sin eso, el check `Tests` sale en rojo.
 
-En un **repositorio que ya existe**, no uses el script: copia a mano `AGENTS-TEMPLATE.md` (como `AGENTS.md`), `.claude/settings.json`, `templates/ci.yml` y las líneas de `templates/.gitignore` que falten.
+En un **repositorio que ya existe**, no uses el script: copia a mano `AGENTS-TEMPLATE.md` (como `AGENTS.md`), `.claude/settings.json` o `.codex/config.toml` (según el agente), `templates/ci.yml` y las líneas de `templates/.gitignore` que falten.
 
 ## ¿Qué flujo uso?
 
