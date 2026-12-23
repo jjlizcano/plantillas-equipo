@@ -63,6 +63,7 @@ main() {
 
 Proyecto inicializado. Se conservan:
   .claude/                   configuración de Claude Code del equipo
+  .codex/                    configuración de Codex del equipo
   AGENTS.md                  reglas para los agentes
   CLAUDE.md                  apunta a AGENTS.md
   .github/workflows/ci.yml   CI con uv + pytest

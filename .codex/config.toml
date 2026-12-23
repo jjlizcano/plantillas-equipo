@@ -1,0 +1,21 @@
+model = "gpt-6.3-astra"
+approval_policy = "on-request"
+default_permissions = "equipo"
+
+[agents]
+default_subagent_model = "gpt-6-luna"
+
+[permissions.equipo]
+description = "Escribe en el repo y no lee .env."
+extends = ":workspace"
+
+[permissions.equipo.filesystem]
+glob_scan_max_depth = 8
+
+[permissions.equipo.filesystem.":workspace_roots"]
+"**/*.env" = "deny"
+"**/.env.local" = "deny"
+"**/.env.production" = "deny"
+
+[shell_environment_policy.set]
+UV_CACHE_DIR = ".uv-cache"
