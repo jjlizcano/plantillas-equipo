@@ -25,6 +25,7 @@ Los flujos sirven con cualquier agente: **Claude Code** (el que usamos en los ej
 | [`templates/.gitignore`](templates/.gitignore) | `.gitignore` para proyectos Python / FastAPI / uv |
 | [`templates/SUPERVISOR.md`](templates/SUPERVISOR.md) | Rol opcional para coordinar a otros agentes: aclara la idea, redacta los encargos y verifica los PR. Cada persona usa su copia y no la sube al repo |
 | [`templates/ORQUESTADOR.md`](templates/ORQUESTADOR.md) | Rol opcional para coordinar a otros agentes: reparte los encargos entre ellos. Cada persona usa su copia y no la sube al repo |
+| [`templates/REVISOR.md`](templates/REVISOR.md) | Rol opcional para el agente que revisa un PR que escribió otro: lo ejecuta, intenta romperlo e informa. No corrige ni fusiona, y no sustituye la revisión de otra persona |
 | [`scripts/`](scripts/) | `init-proyecto.ps1` / `init-proyecto.sh`: dejan limpio un repo recién creado desde esta plantilla. Ver [Crear un proyecto nuevo](#crear-un-proyecto-nuevo) |
 | [`proyectos/`](proyectos/) | Casos prácticos y notas históricas de proyectos concretos (p. ej. [`TiendaAcuarios`](proyectos/TiendaAcuarios/README.md)) |
 
@@ -146,7 +147,7 @@ El cuerpo del PR dice **qué cambia**, **cómo se probó** y qué **`RF-<n>`** c
 
 Para features concurrentes. Cada tarea vive en su **propio worktree de Orca**: otra carpeta, otra rama y otro agente, sobre el mismo repositorio. Instalación y configuración: [`docs/INSTALACION-ORCA.md`](docs/INSTALACION-ORCA.md).
 
-**Opcional, para coordinar varios agentes:** el [Supervisor](templates/SUPERVISOR.md) redacta los encargos y verifica los PR, y el [Orquestador](templates/ORQUESTADOR.md) los reparte. Consúltalos en este repo: `init-proyecto` borra `templates/` en los proyectos nuevos.
+**Opcional, para coordinar varios agentes:** el [Supervisor](templates/SUPERVISOR.md) redacta los encargos y verifica los PR, el [Orquestador](templates/ORQUESTADOR.md) los reparte y el [Revisor](templates/REVISOR.md) revisa cada PR que escribió otro agente. Consúltalos en este repo: `init-proyecto` borra `templates/` en los proyectos nuevos.
 
 Cada worktree puede llevar un agente distinto: en los comandos de abajo, cambia `--agent claude` por el de tu agente (p. ej. `--agent codex`) o elige el agente por defecto en **⚙️ → Configuración / Settings** de Orca.
 

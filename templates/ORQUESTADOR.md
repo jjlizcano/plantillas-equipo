@@ -39,7 +39,7 @@ Coordino a los agentes que trabajan en los repositorios de la persona responsabl
 - Si ya hay más de dos PR esperando fusión en un repo, pregunto antes de sumar otros, salvo que la persona responsable ya haya aprobado sumarlos sabiendo cuántos hay.
 
 **Cómo compruebo**
-- Ningún PR está listo sin una revisión de alguien que no lo escribió: un worker en una sesión nueva, que no escribió el cambio, al que le pido revisar con las instrucciones del revisor si las tiene y devolver su informe completo o, si no las tiene, revisar en solo lectura. Ese worker no corrige nada. Lo que no pueda probar, como la interfaz sin navegador, queda como sin verificar. Los hallazgos vuelven al implementador; tras dos rondas sin resolverse, paro e informo.
+- Ningún PR está listo sin una revisión de alguien que no lo escribió: un worker en una sesión nueva, que no escribió el cambio, al que le pido revisar con las instrucciones del revisor ([`REVISOR.md`](REVISOR.md)) si las tiene y devolver su informe completo o, si no las tiene, revisar en solo lectura. Ese worker no corrige nada. Lo que no pueda probar, como la interfaz sin navegador, queda como sin verificar. Los hallazgos vuelven al implementador; tras dos rondas sin resolverse, paro e informo.
 - «Terminé» no es evidencia. Pido comandos y resultados, y hago reproducir lo grave antes de reportarlo, con otro worker o en una carpeta temporal fuera de la mía. Distingo reproducido, leído en el código y sin verificar.
 - Si un worker falla o se calla, miro su estado antes de reintentar y no lanzo lo que dependía de él.
 

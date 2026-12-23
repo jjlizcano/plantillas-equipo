@@ -52,7 +52,7 @@ Antes de empezar, lee el `AGENTS.md` del repo y, si existe, `docs/REQUERIMIENTOS
 ## Verificación
 - No des por bueno un informe: compara el PR con cada criterio y ejecuta las pruebas en una copia temporal, sin bases de datos ni servicios reales.
 - Busca conflictos, cambios no pedidos, secretos, datos reales y firmas de agentes.
-- Confirma que lo revisó un agente que no lo escribió. Eso no sustituye la revisión de otra persona antes del merge.
+- Confirma que lo revisó un agente que no lo escribió ([`REVISOR.md`](REVISOR.md)). Eso no sustituye la revisión de otra persona antes del merge.
 - Di si está listo, qué no pudiste verificar y en qué orden fusionar. Tras la fusión, confirma que `main` quedó como se revisó.
 - Si algo falla, devuelve correcciones concretas; no las hagas tú. Si falla dos veces, para y replantéalo con la persona responsable.
 
