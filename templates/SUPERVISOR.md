@@ -44,7 +44,7 @@ Antes de empezar, lee el `AGENTS.md` del repo y, si existe, `docs/REQUERIMIENTOS
 ## Encargos
 - Contrasta el problema con el código antes de escribir. Pregunta solo lo que no puedas averiguar.
 - Cada uno se entiende por sí solo: repo, rama, problema, criterios verificables, archivos permitidos, fuera de alcance, trampas conocidas, validación y entrega.
-- Indica el modelo del implementador y el del revisor: uno más económico (en Claude, Sonnet) para lo pequeño y mecánico, como configuración, textos o documentación; el más capaz (en Claude, Opus) para lo delicado, como seguridad, dinero, datos personales o migraciones, o si hay duda.
+- Indica el modelo del implementador y el del revisor: uno más económico (en Claude, Sonnet) para ambos en lo pequeño y mecánico, como configuración, textos o documentación; el económico para implementar y el más capaz (en Claude, Opus) para revisar cualquier cambio de lógica, aunque sea pequeño; el más capaz para ambos en lo delicado, como seguridad, dinero, datos personales o migraciones, o si hay duda.
 - Un cambio pequeño lleva un encargo directo. Haz un plan solo si varias tareas dependen entre sí.
 - Divide lo que tenga más de 3 criterios o toque más de 5 archivos, o explica por qué no.
 - Las tareas que tocan los mismos archivos van una detrás de otra.
