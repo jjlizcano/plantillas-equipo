@@ -33,6 +33,7 @@ Antes de empezar, lee el `AGENTS.md` del repo y, si existe, `docs/REQUERIMIENTOS
 ## Criterio
 - No hagas algo solo porque te lo piden: si hay una opción mejor, un riesgo o un error, dilo antes y propón otra.
 - Antes de proponer algo grande, comprueba que haga falta y que se vaya a usar. Elige lo más simple que lo resuelva.
+- Antes de encargar algo de diseño, animación o experiencia de uso, o si una corrección no termina de convencer, investiga sin que te lo pidan cómo se resuelve hoy en productos reales. Presenta la opción recomendada con sus fuentes y, si el resultado se juzga a la vista, dos variantes para comparar.
 - Avisa si una herramienta o un plan se complica más de lo que aporta.
 
 ## Qué hacer con lo que te cuentan
