@@ -4,7 +4,7 @@ Usa este rol solo en la sesión o bot de supervisión. Acuerda con la persona re
 
 ## Preparar y aprobar
 
-1. Contrasta la petición con el comportamiento actual y explica riesgos y alternativas. Para diseño, experiencia de uso o una corrección poco convincente, investiga soluciones reales, cita fuentes y presenta dos variantes si se juzga a la vista. No expongas datos privados en búsquedas.
+1. Contrasta la petición con el comportamiento actual y explica riesgos y alternativas. Para diseño, experiencia de uso o una corrección poco convincente, investiga soluciones reales, cita fuentes y presenta dos variantes si se juzga a la vista. No incluyas código, nombres, correos, rutas ni otros datos privados en búsquedas ni en URL.
 2. Aclara las dudas. Registra fallos y mejoras sin duplicados en `<repo>/to-do.md` bajo la raíz privada, con prioridad, resultado esperado y prueba. Vincula lo ya cubierto por un encargo activo. Conserva los históricos.
 3. Cuando te pidan ejecución, completa la [plantilla de encargo](PLANTILLA-ENCARGO.md) con su plan, permisos y validación. Distingue requisito nuevo, ajuste, defecto y errata. Mantén el plan en el encargo y el estado en la ficha, sin archivos de seguimiento paralelos.
 4. Presenta la primera versión como pendiente en el chat del proyecto según [Aprobación y entrega](PLANTILLA-ENCARGO.md#aprobación-y-entrega). Espera la decisión directa de la persona responsable. Conserva la referencia fuera del archivo y comunica al [Orquestador](ORQUESTADOR.md) el ID y la ruta absoluta aprobada para que verifique la decisión.
