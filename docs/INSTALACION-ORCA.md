@@ -39,7 +39,7 @@ Hay **dos carpetas** que importan, y ninguna puede estar sincronizada con la nub
 | Carpeta | Qué contiene | Valor recomendado |
 |---|---|---|
 | **Repositorios** (clon principal, rama `main`) | Un clon por proyecto | 🪟 `C:\Desarrollo` o `%USERPROFILE%\Desarrollo` · 🐧🍎 `~/Desarrollo` |
-| **Worktrees de Orca** | Una carpeta por tarea | La que Orca trae por defecto (`~/orca/workspaces`), o una carpeta dentro de `Desarrollo/`. Se cambia en **⚙️ (engranaje, abajo a la izquierda) → Configuración / Settings** |
+| **Worktrees de Orca** | Una carpeta por tarea autónoma o por encargo completo | La que Orca trae por defecto (`~/orca/workspaces`), o una carpeta dentro de `Desarrollo/`. Se cambia en **⚙️ (engranaje, abajo a la izquierda) → Configuración / Settings** |
 
 **Prohibido** usar carpetas sincronizadas: **OneDrive, Google Drive, iCloud Drive, Dropbox** o similares. La sincronización corrompe `.git`, bloquea archivos de `.venv` y `node_modules`, y sube secretos (`.env`) a la nube.
 

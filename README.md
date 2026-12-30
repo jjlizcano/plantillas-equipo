@@ -4,7 +4,7 @@ Manual de trabajo del equipo con IA: cómo instalar las herramientas, cómo prep
 
 Los flujos sirven con cualquier agente: **Claude Code** (el que usamos en los ejemplos), **Codex**, **OpenCode** o **GitHub Copilot**. Todos leen las mismas reglas desde el `AGENTS.md` de cada repo.
 
-> **Regla de oro:** nadie trabaja directamente sobre `main`. Cada tarea vive en su propia rama y su propio PR, y otra persona lo revisa antes del merge.
+> **Regla de oro:** nadie trabaja directamente sobre `main`. Usa una rama por tarea autónoma o por [encargo coordinado](#coordinación-opcional). Otra persona revisa y aprueba el PR antes de fusionar.
 
 ## Índice rápido
 
@@ -23,9 +23,11 @@ Los flujos sirven con cualquier agente: **Claude Code** (el que usamos en los ej
 | [`postgres/`](postgres/) | `compose.yaml` y `.env.example` base de PostgreSQL para copiar en cada proyecto |
 | [`templates/ci.yml`](templates/ci.yml) | Workflow de GitHub Actions (uv + pytest, PostgreSQL opcional) para copiar en `.github/workflows/ci.yml` de cada proyecto. Ver la [guía del stack §6](docs/GUIA-STACK.md#6-integración-continua-github-actions) |
 | [`templates/.gitignore`](templates/.gitignore) | `.gitignore` para proyectos Python / FastAPI / uv |
-| [`templates/SUPERVISOR.md`](templates/SUPERVISOR.md) | Rol opcional para coordinar a otros agentes: aclara la idea, redacta los encargos y verifica los PR. Cada persona usa su copia y no la sube al repo |
+| [`templates/SUPERVISOR.md`](templates/SUPERVISOR.md) | Rol opcional para coordinar a otros agentes: aclara la idea, redacta los encargos y verifica cada criterio. Cada persona usa su copia y no la sube al repo |
 | [`templates/ORQUESTADOR.md`](templates/ORQUESTADOR.md) | Rol opcional para coordinar a otros agentes: reparte los encargos entre ellos. Cada persona usa su copia y no la sube al repo |
-| [`templates/REVISOR.md`](templates/REVISOR.md) | Rol opcional para el agente que revisa un PR que escribió otro: lo ejecuta, intenta romperlo e informa. No corrige ni fusiona, y no sustituye la revisión de otra persona |
+| [`templates/REVISOR.md`](templates/REVISOR.md) | Rol opcional para el agente que audita el resultado integrado de otro autor: lo ejecuta, intenta romperlo e informa. No corrige ni fusiona, y no sustituye la revisión de otra persona |
+| [Plantilla de encargo](templates/PLANTILLA-ENCARGO.md) | Alcance, plan, permisos y pruebas de una entrega coordinada |
+| [Estándar del Documentador](templates/ESTANDAR-DOCUMENTADOR.md) | Evaluación del impacto e informe documental |
 | [`scripts/`](scripts/) | `init-proyecto.ps1` / `init-proyecto.sh`: dejan limpio un repo recién creado desde esta plantilla. Ver [Crear un proyecto nuevo](#crear-un-proyecto-nuevo) |
 | [`proyectos/`](proyectos/) | Casos prácticos y notas históricas de proyectos concretos (p. ej. [`TiendaAcuarios`](proyectos/TiendaAcuarios/README.md)) |
 
@@ -82,6 +84,8 @@ main actualizado → rama feature → AGENTS.md/CLAUDE.md → requerimiento en d
 ```
 
 ### 1.1 Crea la rama de la tarea
+
+Una tarea autónoma, como corregir una errata, sigue este flujo con su propia rama y PR. No requiere roles ni ficha. Si es una subtarea de un encargo, continúa en el espacio del [flujo coordinado](#coordinación-opcional).
 
 ```sh
 git switch main
@@ -145,9 +149,18 @@ El cuerpo del PR dice **qué cambia**, **cómo se probó** y qué **`RF-<n>`** c
 
 ## Flujo 2: Trabajo en paralelo con Orca + agentes de IA
 
-Para features concurrentes. Cada tarea vive en su **propio worktree de Orca**: otra carpeta, otra rama y otro agente, sobre el mismo repositorio. Instalación y configuración: [`docs/INSTALACION-ORCA.md`](docs/INSTALACION-ORCA.md).
+Para tareas autónomas concurrentes, usa una rama y un worktree por tarea. Consulta la [instalación de Orca](docs/INSTALACION-ORCA.md). Si eliges coordinación, sigue estos pasos antes de crear el espacio.
 
-**Opcional, para coordinar varios agentes:** el [Supervisor](templates/SUPERVISOR.md) redacta los encargos y verifica los PR, el [Orquestador](templates/ORQUESTADOR.md) los reparte y el [Revisor](templates/REVISOR.md) revisa cada PR que escribió otro agente. Consúltalos en este repo: `init-proyecto` borra `templates/` en los proyectos nuevos.
+### Coordinación opcional
+
+1. Obtén los cinco documentos del índice en este repositorio de plantillas. `init-proyecto` retira `templates/` del proyecto nuevo. Configura cada rol solo en su sesión o bot, fuera de las instrucciones globales y del `AGENTS.md` del Implementador. Guarda las copias personalizadas fuera del repositorio público.
+2. Acuerda persona responsable, raíz privada, proyecto, seguimiento y proveedor. Bajo esa raíz, usa `<repo>/to-do.md` para pendientes, `<repo>/encargos/<ID>-v<N>.md` para cada versión y `<repo>/evidencias/<ID>/` solo si necesitas adjuntos. El [Supervisor](templates/SUPERVISOR.md) prepara la [plantilla de encargo](templates/PLANTILLA-ENCARGO.md) y solicita aprobación humana.
+3. El [Orquestador](templates/ORQUESTADOR.md) verifica la decisión y reserva turno. Un encargo usa una ficha, una rama, un worktree persistente, un único escritor y como máximo un PR. Por ejemplo, el Implementador añade un filtro y después documenta su uso en la misma rama. Las dos subtareas son secuenciales, sin fusiones intermedias.
+4. El [Revisor](templates/REVISOR.md) audita el resultado integrado en otra sesión. Tras CUMPLE del Supervisor, aplica el [estándar del Documentador](templates/ESTANDAR-DOCUMENTADOR.md) y verifica el SHA final. En local conserva la entrega acordada. Para publicar necesitas autorización expresa de push y PR, y otra persona revisa antes de fusionar.
+
+### Ejemplos para tareas autónomas
+
+Los comandos siguientes ilustran el flujo autónomo. En coordinación crea el espacio una sola vez por encargo, respeta los turnos y omite la publicación en modo local. Solo una persona prepara los secretos locales, fusiona y autoriza retirar el espacio al cierre.
 
 Cada worktree puede llevar un agente distinto: en los comandos de abajo, cambia `--agent claude` por el de tu agente (p. ej. `--agent codex`) o elige el agente por defecto en **⚙️ → Configuración / Settings** de Orca.
 
@@ -157,6 +170,8 @@ Crear worktree en Orca → preparar el worktree (.env, dependencias, BD) → AGE
 ```
 
 ### 2.1 Crea un worktree aislado por tarea
+
+En coordinación, interpreta `<tarea>` como el encargo completo y usa la rama y la base aprobadas.
 
 Desde la interfaz de Orca: **nuevo worktree** en el repo, con nombre descriptivo y `main` como base. O desde la CLI:
 
@@ -178,7 +193,7 @@ orca worktree create --repo name:<repo> --name issue-<n> --issue <n> --no-parent
    ```
 
    Si el proyecto usa PostgreSQL en Docker ([`postgres/`](postgres/)), el volumen depende del nombre de la carpeta: cada worktree arranca con **una BD vacía**. Levántala (`docker compose up -d`), aplica migraciones/seeds y, si corres varias a la vez, usa un `DB_PORT` distinto en cada `.env`.
-2. **Un worktree por tarea.** No reutilices un worktree para otra cosa.
+2. **Un worktree por tarea autónoma o por encargo completo.** No reutilices un worktree para otra cosa.
 3. **Nombra el worktree como la rama:** `feat-login` ↔ `feat/login`, `fix-stock-negativo` ↔ `fix/stock-negativo`.
 4. **Nunca trabajes en `main`.** El clon principal (el de `main`) solo se usa para `git pull` y para probar lo ya fusionado.
 5. **`git stash` es compartido entre todos los worktrees.** No uses `git stash` / `git stash pop` a secas: puedes sacar el stash de otro. Para apartar trabajo, haz un commit `wip: ...` en tu rama.
