@@ -409,7 +409,7 @@ code --install-extension esbenp.prettier-vscode
 
 ## Fase 5 · Orca
 
-Orca gestiona varios espacios de trabajo en paralelo: cada tarea va en su git worktree, con su terminal, su agente de Claude Code y su navegador. Requiere Git, repositorios clonados y Claude Code con sesión iniciada.
+Orca gestiona varios espacios de trabajo en paralelo: cada tarea autónoma o encargo completo va en su git worktree, con su terminal, su agente de Claude Code y su navegador. Requiere Git, repositorios clonados y Claude Code con sesión iniciada.
 
 - 🪟 `winget install --id StablyAI.Orca -e`
 - 🐧🍎 Descarga el instalador desde el sitio oficial de Orca.

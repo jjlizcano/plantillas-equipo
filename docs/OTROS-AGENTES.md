@@ -1,6 +1,6 @@
 # Otros agentes: Codex, OpenCode y GitHub Copilot
 
-Los flujos del [README](../README.md) funcionan con cualquier agente de IA. Las reglas (rama por tarea, worktrees, tests antes del commit, PR revisado por otra persona) son las mismas. Esta guía cubre lo que cambia por agente: **instalación, inicio de sesión, qué archivo de instrucciones lee y cómo proteger `.env`**.
+Los flujos del [README](../README.md) funcionan con cualquier agente de IA. Las reglas (rama por tarea autónoma o por encargo completo, worktrees, tests antes del commit, PR revisado por otra persona) son las mismas. Esta guía cubre lo que cambia por agente: **instalación, inicio de sesión, qué archivo de instrucciones lee y cómo proteger `.env`**.
 
 Claude Code tiene su propia guía: [`INSTALACION-CLAUDE-CODE.md`](INSTALACION-CLAUDE-CODE.md).
 
