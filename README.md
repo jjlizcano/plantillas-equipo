@@ -158,6 +158,8 @@ Para tareas autónomas concurrentes, usa una rama y un worktree por tarea. Consu
 3. El [Orquestador](templates/ORQUESTADOR.md) verifica la decisión y reserva turno. Un encargo usa una ficha, una rama, un worktree persistente, un único escritor y como máximo un PR. Por ejemplo, el Implementador añade un filtro y después documenta su uso en la misma rama. Las dos subtareas son secuenciales, sin fusiones intermedias.
 4. El [Revisor](templates/REVISOR.md) audita el resultado integrado en otra sesión. Tras CUMPLE del Supervisor, aplica el [estándar del Documentador](templates/ESTANDAR-DOCUMENTADOR.md) y verifica el SHA final. En local conserva la entrega acordada. Para publicar necesitas autorización expresa de push y PR, y otra persona revisa antes de fusionar.
 
+[Configura el cierre opcional de la ficha tras fusionar un PR](docs/INSTALACION-ORCA.md#cierre-opcional-tras-fusionar-un-pr).
+
 ### Ejemplos para tareas autónomas
 
 Los comandos siguientes ilustran el flujo autónomo. En coordinación crea el espacio una sola vez por encargo, respeta los turnos y omite la publicación en modo local. Solo una persona prepara los secretos locales, fusiona y autoriza retirar el espacio al cierre.
