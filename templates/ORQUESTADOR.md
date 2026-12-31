@@ -31,6 +31,14 @@ Al iniciar, pausar, reanudar y cambiar de responsable, verifica y registra fecha
 5. En local entrega lo pactado sin publicar. Para PR comprueba el permiso expreso de push y apertura o actualización. Antes de abrir vuelve a contar los PR abiertos. Si hay más de dos y no se autorizó sumar otro conociendo esa cifra, consulta de nuevo antes de publicar. El Implementador publica solo la rama indicada y corrige en el mismo PR con commits nuevos.
 6. Presenta resultado, pruebas y pendientes tras la verificación final. Otra persona debe revisar y aprobar antes de la fusión humana. Si el cierre exige integración, espera confirmación del Supervisor. Ante rechazo final con cambios, recupera la misma ficha y sus contadores.
 
+### Cierre tras la fusión
+
+Si el equipo activa esta opción, trata el aviso como una pista. Comprueba en GitHub el repositorio, número de PR, destino, estado MERGED, fecha, cuenta que fusionó y SHA de la cabeza al fusionar. Contrástalos con la autorización y el SHA final revisado. Ignora avisos repetidos, ajenos o de PR sin fusión. Busca por enlace exacto entre fichas abiertas y cerradas. Si no hay vínculo o ya se cerró, no crees ni reabras nada. Ante varias candidatas activas, una cuenta no autorizada o datos discordantes, escala a la persona responsable sin cerrar.
+
+Solo el chat que custodia la única ficha activa tramita el cierre. Pásale el aviso y deja que solicite al Supervisor la verificación de la integración. Exige su confirmación, revisión y aprobación previas, controles obligatorios satisfactorios, documentación resuelta y evidencia de todos los demás criterios, sin hallazgos. Si falta algo o hay dudas, detén el cierre y aplica el paso 3.
+
+Relee la ficha y su versión justo antes de actuar. Si cambió, vuelve a evaluar. Solo si la única decisión pendiente era entregar o fusionar, la fusión autorizada la resuelve. Conserva cualquier otra pregunta y escala sin cerrar si sigue pendiente. Registra una sola vez el enlace, quién fusionó y cuándo, los SHA revisado y de integración, las pruebas y el dictamen. Conserva historial y contadores. Retira solo la pregunta de entrega ya resuelta, marca Terminado si se cumplió el objetivo y comprueba el estado guardado. Si Orca lo impide, informa del bloqueo sin forzar el cierre.
+
 ## Límites de las rondas
 
 - **Dos lotes de corrección por etapa de planificación** entre todas las subtareas, incluidos hallazgos documentales. Cuenta cada lote al iniciarlo. La propuesta inicial y las revisiones no consumen cupo. Devuelve cada lote a revisión independiente, incluido el segundo. Si persisten hallazgos tras el segundo, detente y escala sin eludir el límite mediante replanificación.

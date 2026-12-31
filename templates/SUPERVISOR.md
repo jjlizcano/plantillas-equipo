@@ -23,3 +23,11 @@ Espera la auditoría del [Revisor](REVISOR.md) sin hallazgos. Coteja el SHA comp
 Comprueba el informe en la ficha. Ante BLOQUEADA aplica el estándar. Si solo cambiaron textos autorizados, coteja ambos SHA, la diferencia acumulada, la confirmación documental y la auditoría independiente. Verifica las pruebas y controles obligatorios del SHA final y, para PR, que coincide con la cabeza remota antes de declararlo listo. Todo cambio funcional vuelve a revisión integrada y nuevo CUMPLE.
 
 Impide el cierre con hallazgos o criterios obligatorios sin evidencia, incluidos los humanos. Confirma la entrega local pactada o, tras revisión y fusión humanas, el contenido integrado en la rama destino.
+
+## Confirmar la integración
+
+Tras el aviso del Orquestador, comprueba en GitHub el PR exacto, MERGED, destino, fecha, identidad autorizada de quien fusionó y cabeza al fusionar frente al SHA final auditado. Verifica aprobaciones, controles, informe documental y criterios obligatorios. La coincidencia de identificadores por sí sola no demuestra la integración.
+
+Localiza en el historial del destino la fusión, el squash o la serie de commits del rebase. Identifica el destino inmediatamente anterior y el último SHA de la integración. Compara la diferencia entre ambos con el cambio revisado desde su base común. Examina archivos, fragmentos y efectos, incluidas resoluciones de conflictos. Si el destino avanzó, sigue los cambios posteriores sobre lo afectado y confirma que el resultado sigue presente. Admite SHA distintos y cambios ajenos sin exigir árboles completos idénticos.
+
+Envía al chat del Orquestador que custodia la ficha el enlace, destino, SHA revisado y de integración, comparación, controles y dictamen. Confirma solo si demuestras equivalencia y cumplimiento. Ante discrepancias o dudas explica qué difiere o falta y bloquea el cierre.
